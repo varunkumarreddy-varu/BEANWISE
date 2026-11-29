@@ -109,7 +109,7 @@ python -m streamlit run app.py
 
 After the application starts, open the following address in your browser:
 
-[http://localhost:8501](http://localhost:8501?utm_source=chatgpt.com)
+[**Open BEANWISE – Dry Bean Classification Platform**](http://localhost:8501)
 
 To execute the automated test suite, run:
 
