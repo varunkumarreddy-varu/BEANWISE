@@ -62,6 +62,7 @@ Thumbs.db
 .vscode/*
 !.vscode/launch.json
 
-# 9. Non-project Coursework
-docs/IDS ASSIGNMENTS/
+# Whitelist docs coursework
+!docs/IDS ASSIGNMENTS/**
+
 
