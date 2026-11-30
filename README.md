@@ -1,122 +1,169 @@
-# **BEANWISE – AI-Powered Dry Bean Classification Platform**
+# BEANWISE – AI-Powered Dry Bean Classification Platform
 
 **Academic Institution:** Rajiv Gandhi University of Knowledge Technologies, Srikakulam (RGUKT-SKLM)  
 **Department:** Department of Computer Science and Engineering – Artificial Intelligence & Machine Learning  
-**Project Type:** B.Tech Major Data Science & Machine Learning Capstone  
-**Target Environment:** Python 3.12 (Native Windows, Streamlit, Scikit-learn, XGBoost)
+**Project:** B.Tech Capstone Project in Data Science & Machine Learning  
+**Academic Year:** 2026–2027  
+**Developers:** B.Tech Data Science Team  
 
 ---
 
-## 1. Problem Statement & Project Overview
+## Direct Application Access
 
-Dry beans (*Phaseolus vulgaris L.*) are among the most widely produced and consumed pulse legumes globally. Commercial seed grading and cultivar classification have traditionally relied on manual visual inspection by agricultural experts—a process that is labor-intensive, error-prone, subjective, and unable to scale to industrial grain processing facilities. Furthermore, market fraud and cultivar adulteration (such as mixing lower-value *Dermason* grains into premium *Seker* or *Bombay* batches) cause substantial commercial and economic loss.
+When running the application on your computer, launch it instantly using this link:
 
-**BEANWISE** is an AI-powered data science platform that provides real-time, automated morphological classification of dry bean grains into seven commercial varieties using 16 high-precision computer vision geometric measurements. The platform integrates a high-performance Scikit-learn pipeline with a web application built using Streamlit, featuring real-time single-sample inference, bulk batch CSV processing, interactive probability distributions, dynamic cultivar specimen galleries, and system diagnostics.
-
----
-
-## 2. Real-World Dataset Links & Column Notes
-
-The project utilizes the benchmark **Dry Bean Dataset** from the **UCI Machine Learning Repository** (Dataset ID: 602).
-
-- **UCI Repository Dataset URL:** [https://archive.ics.uci.edu/dataset/602/dry+bean+dataset](https://archive.ics.uci.edu/dataset/602/dry+bean+dataset)
-- **Direct ZIP Download:** [https://archive.ics.uci.edu/static/public/602/dry+bean+dataset.zip](https://archive.ics.uci.edu/static/public/602/dry+bean+dataset.zip)
-- **Source Citation:** *Koklu, M., & Ozkan, I. A. (2020).* Multiclass classification of dry beans using computer vision and machine learning techniques. *Computers and Electronics in Agriculture*, 174, 105507. [DOI: 10.1016/j.compag.2020.105507](https://doi.org/10.1016/j.compag.2020.105507)
-
-### Dataset Overview & Partitions
-- **Original Observations:** 13,611
-- **Cleaned Dataset:** 13,543 records (68 exact duplicate samples removed)
-- **Stratified Split:** 70% Training ($N = 9,479$), 15% Validation ($N = 2,032$), 15% Held-Out Test ($N = 2,032$)
-- **Target Classes (7 Cultivars):** `SEKER`, `BARBUNYA`, `BOMBAY`, `CALI`, `HOROZ`, `SIRA`, `DERMASON`
-
-### Column Notes (16 Morphological Computer Vision Features)
-
-| # | Feature Name | Description & Formula | Physical / Geometric Interpretation |
-| :-: | :--- | :--- | :--- |
-| 1 | `Area` | $A$ (pixels) | Surface area of the grain pixel boundary. |
-| 2 | `Perimeter` | $P$ (pixels) | Circumference length along the bean edge. |
-| 3 | `MajorAxisLength` | $L_{maj}$ (pixels) | Longest dimension line passing through the bean centroid. |
-| 4 | `MinorAxisLength` | $L_{min}$ (pixels) | Longest dimension line perpendicular to the major axis. |
-| 5 | `AspectRation` | $L_{maj} / L_{min}$ | Aspect ratio; indicates seed elongation vs circularity. |
-| 6 | `Eccentricity` | $\sqrt{1 - (b/a)^2}$ | Eccentricity of equivalent ellipse ($0 \le e < 1$). |
-| 7 | `ConvexArea` | $A_{cvx}$ (pixels) | Area of the smallest enclosing convex polygon ($A_{cvx} \ge A$). |
-| 8 | `EquivDiameter` | $\sqrt{4A / \pi}$ | Diameter of a circle with equivalent surface area. |
-| 9 | `Extent` | $A / (W \times H)$ | Ratio of seed area to its bounding box. |
-| 10 | `Solidity` | $A / A_{cvx}$ | Degree of edge concavity; ratio of seed area to convex hull. |
-| 11 | `roundness` | $(4\pi \cdot A) / P^2$ | Grain circularity factor ($1.0$ for perfect circles). |
-| 12 | `Compactness` | $D_{equiv} / L_{maj}$ | Grain compactness measure. |
-| 13 | `ShapeFactor1` | $L_{maj} / A$ | First morphological shape descriptor. |
-| 14 | `ShapeFactor2` | $L_{min} / A$ | Second morphological shape descriptor. |
-| 15 | `ShapeFactor3` | $A / (\pi \cdot (L_{maj}/2)^2)$ | Third morphological shape descriptor. |
-| 16 | `ShapeFactor4` | $A / (\pi \cdot (L_{maj}/2) \cdot (L_{min}/2))$ | Fourth morphological shape descriptor. |
-
-### Domain-Engineered Features (6 Additional Ratios)
-To maximize boundary distinction between biologically overlapping varieties (*Dermason* vs *Sira*):
-1. **`Area_to_Perimeter`**: $A / P$
-2. **`Axis_Ratio`**: $L_{maj} / L_{min}$
-3. **`Axis_Difference`**: $L_{maj} - L_{min}$
-4. **`Convex_Area_Ratio`**: $A_{cvx} / A$
-5. **`Compactness_Roundness_Ratio`**: $\text{Compactness} / \text{roundness}$
-6. **`EquivDiameter_to_MajorAxis`**: $D_{equiv} / L_{maj}$
+👉 **[Open BEANWISE Web Application (http://localhost:8501)](http://localhost:8501)**
 
 ---
 
-## 3. Libraries & Technologies Used
+## What is BEANWISE?
 
-| Category | Technologies / Libraries | Purpose in Project |
-| :--- | :--- | :--- |
-| **Language** | Python 3.12 | Core programming environment |
-| **Machine Learning** | Scikit-learn, XGBoost | Pipeline construction, cross-validation, hyperparameter tuning |
-| **Data Processing** | Pandas, NumPy | Feature engineering, deduplication, dataset partitioning |
-| **Scientific Computing** | SciPy | ANOVA hypothesis testing, distribution statistics |
-| **Model Persistence** | Joblib | Binary serialization of production pipelines and encoders |
-| **Web Application** | Streamlit, Streamlit Option Menu | Interactive user interface, KPI metrics, dynamic routing |
-| **Visualization** | Plotly, Matplotlib, Seaborn | Interactive probability bar charts, confusion matrices, PCA |
-| **Automated Testing** | Pytest | 49 regression and prediction integrity verification tests |
+**BEANWISE** is an intelligent agricultural data science platform designed to automatically inspect, analyze, and classify dry bean grains (*Phaseolus vulgaris L.*) into seven commercial market cultivars using computer vision morphological measurements.
+
+In commercial agriculture and global pulse trade, grain sorting has long depended on manual visual inspection by human evaluators. This manual approach has severe real-world drawbacks:
+- It is physically exhausting and slow, making it impossible to evaluate millions of seeds at processing facilities.
+- Human eye fatigue introduces subjective errors and inconsistent grading.
+- Premium dry bean varieties (such as large *Bombay* or round *Seker*) often suffer from market adulteration, where cheaper look-alike cultivars (like *Dermason* or *Sira*) are deliberately mixed in to inflate vendor profits.
+
+BEANWISE solves this challenge by replacing subjective visual inspection with high-precision machine learning. By analyzing 16 geometric and morphological measurements captured through computer vision imaging, the platform extracts 6 additional domain-engineered shape ratios and classifies any individual bean grain in **0.43 milliseconds with 92.22% overall test accuracy**.
 
 ---
 
-## 4. Main Results & Model Evaluation Scores
+## Core Capabilities of the Platform
 
-The final classification pipeline combines `StandardScaler` with a `Support Vector Classifier (SVC)` utilizing a Radial Basis Function (RBF) kernel ($C = 2.0, \gamma = \text{'scale'}$), selected after 5-fold stratified cross-validation across nine benchmark algorithms.
+### 1. Instant Single-Grain Prediction
+Users can enter the 16 geometric measurements of an unknown bean or select one of the built-in variety presets with a single click. The system immediately outputs:
+- The predicted commercial bean variety.
+- The prediction confidence percentage.
+- An interactive probability distribution across all seven varieties.
+- An authentic, verified photograph of the identified bean cultivar.
 
-### Held-Out Test Evaluation ($N = 2,032$ Samples Never Seen During Training)
+### 2. High-Throughput Batch CSV Processing
+Agricultural laboratories and industrial mills can upload a CSV containing hundreds or thousands of seed records at once. The engine validates column schemas, computes domain ratios, performs bulk classification, displays a statistical summary of the batch, and provides an instant one-click download of the complete annotated results.
 
-| Evaluation Metric | Score Achieved | Notes |
+### 3. Interactive Cultivar Showcase
+An educational and reference guide providing botanical descriptions, physical characteristics, and high-resolution photographs of all seven commercial bean cultivars:
+- **Seker:** Small, round, cream-colored grain known for high circularity and sphericity.
+- **Barbunya:** Medium-sized oval bean with red/brown mottled specks (borlotti style).
+- **Bombay:** Very large, flat white grain with the highest surface area and perimeter in the dataset.
+- **Cali:** Large kidney-shaped grain with deep reddish-brown color.
+- **Horoz:** Elongated, cylindrical white bean with high aspect ratio and eccentricity.
+- **Sira:** Medium-small white bean, structurally similar to Dermason but slightly more oval.
+- **Dermason:** Small, slightly flattened white bean, widely grown and commercially traded.
+
+### 4. System Diagnostics & Telemetry Dashboard
+An operational dashboard providing live telemetry:
+- Real-time inference latency tracking (averaging 0.43 ms per grain).
+- Session prediction history log.
+- Platform health diagnostics ensuring the model pipeline, encoders, and range metadata are loaded and synchronized.
+
+---
+
+## The Machine Learning Pipeline
+
+### Model Architecture
+After benchmarking nine machine learning algorithms across 5-fold stratified cross-validation, the optimal pipeline selected for production is:
+
+$$\text{Pipeline} = \Big[ \text{StandardScaler}() \longrightarrow \text{Support Vector Classifier (RBF Kernel, } C=2.0, \gamma=\text{'scale'}) \Big]$$
+
+### Model Evaluation Scores on Held-Out Test Data
+The model was evaluated against an independent held-out test split of 2,032 samples that were never used during training or cross-validation:
+
+| Evaluation Metric | Achieved Score | Practical Meaning |
 | :--- | :---: | :--- |
 | **Overall Accuracy** | **92.22%** | Correct classifications across all 2,032 test samples |
-| **Balanced Accuracy** | **93.26%** | Unweighted average of per-class recall |
-| **Macro F1-Score** | **0.9334** | Harmonic mean of precision & recall across all 7 cultivars |
-| **Weighted F1-Score** | **0.9224** | F1-score weighted by individual cultivar class support |
-| **Matthews Correlation Coefficient (MCC)** | **0.9060** | Balanced correlation metric for multiclass confusion |
-| **Cohen's Kappa** | **0.9059** | Inter-rater agreement metric above chance |
-| **Multiclass ROC-AUC (One-vs-Rest)** | **0.9901** | Area under receiver operating characteristic curve |
-| **Average Inference Latency** | **0.43 ms** | Real-time classification speed per grain specimen |
+| **Balanced Accuracy** | **93.26%** | Equalized accuracy across all classes regardless of sample size |
+| **Macro F1-Score** | **0.9334** | Harmonic mean of precision and recall across all seven varieties |
+| **Weighted F1-Score** | **0.9224** | F1-score weighted by the true market representation of each class |
+| **Matthews Correlation Coefficient (MCC)** | **0.9060** | Balanced quality metric accounting for true and false positives/negatives |
+| **Cohen's Kappa** | **0.9059** | Agreement rate above pure chance |
+| **Multiclass ROC-AUC (One-vs-Rest)** | **0.9901** | Discriminative power across all class decision thresholds |
+| **Inference Latency** | **0.43 ms** | Time taken to process and classify a single bean |
 
 ---
 
-## 5. Clean Repository Organization (Submission Rules 18 & 19)
+## Dataset & Feature Engineering
 
-The project structure strictly adheres to the neat submission layout:
+### Dataset Source
+The project uses the benchmark **Dry Bean Dataset** hosted on the **UCI Machine Learning Repository** (Dataset ID: 602).
+- **UCI Repository URL:** [https://archive.ics.uci.edu/dataset/602/dry+bean+dataset](https://archive.ics.uci.edu/dataset/602/dry+bean+dataset)
+- **Direct ZIP Download:** [https://archive.ics.uci.edu/static/public/602/dry+bean+dataset.zip](https://archive.ics.uci.edu/static/public/602/dry+bean+dataset.zip)
+- **Original Citation:** Koklu, M., & Ozkan, I. A. (2020). *Multiclass classification of dry beans using computer vision and machine learning techniques*. Computers and Electronics in Agriculture, 174, 105507.
+
+### Dataset Splits
+- **Total Raw Samples:** 13,611 records
+- **Cleaned Dataset:** 13,543 records (68 exact duplicate rows identified and removed)
+- **Training Partition (70%):** 9,479 samples
+- **Validation Partition (15%):** 2,032 samples
+- **Held-Out Test Partition (15%):** 2,032 samples
+
+### The 16 Computer Vision Features
+
+| # | Feature Name | Symbol / Formula | Geometric Meaning |
+| :-: | :--- | :--- | :--- |
+| 1 | `Area` | $A$ (pixels) | Total number of pixels within the grain boundary |
+| 2 | `Perimeter` | $P$ (pixels) | Circumference length along the bean edge |
+| 3 | `MajorAxisLength` | $L_{maj}$ (pixels) | Longest dimension line passing through the bean centroid |
+| 4 | `MinorAxisLength` | $L_{min}$ (pixels) | Longest dimension line perpendicular to the major axis |
+| 5 | `AspectRation` | $L_{maj} / L_{min}$ | Ratio of length to width; indicates elongation |
+| 6 | `Eccentricity` | $\sqrt{1 - (b/a)^2}$ | Eccentricity of the equivalent ellipse |
+| 7 | `ConvexArea` | $A_{cvx}$ (pixels) | Number of pixels in the smallest bounding convex polygon |
+| 8 | `EquivDiameter` | $\sqrt{4A / \pi}$ | Diameter of a circle with equivalent surface area |
+| 9 | `Extent` | $A / (W \times H)$ | Ratio of bean area to its rectangular bounding box |
+| 10 | `Solidity` | $A / A_{cvx}$ | Degree of edge smoothness; ratio of bean area to convex hull |
+| 11 | `roundness` | $(4\pi \cdot A) / P^2$ | Grain circularity factor (1.0 represents a perfect circle) |
+| 12 | `Compactness` | $D_{equiv} / L_{maj}$ | Grain compactness measure |
+| 13 | `ShapeFactor1` | $L_{maj} / A$ | First morphological shape descriptor |
+| 14 | `ShapeFactor2` | $L_{min} / A$ | Second morphological shape descriptor |
+| 15 | `ShapeFactor3` | $A / (\pi \cdot (L_{maj}/2)^2)$ | Third morphological shape descriptor |
+| 16 | `ShapeFactor4` | $A / (\pi \cdot (L_{maj}/2) \cdot (L_{min}/2))$ | Fourth morphological shape descriptor |
+
+### The 6 Domain-Engineered Ratio Features
+To separate biologically similar varieties (such as *Dermason* and *Sira* that have overlapping dimensions), the pipeline computes 6 mathematical ratios in real-time before scaling:
+1. **`Area_to_Perimeter`:** Ratio of area to perimeter ($A / P$)
+2. **`Axis_Ratio`:** Ratio of major to minor axis ($L_{maj} / L_{min}$)
+3. **`Axis_Difference`:** Absolute difference between axes ($L_{maj} - L_{min}$)
+4. **`Convex_Area_Ratio`:** Convex area divided by surface area ($A_{cvx} / A$)
+5. **`Compactness_Roundness_Ratio`:** Compactness divided by roundness
+6. **`EquivDiameter_to_MajorAxis`:** Equivalent diameter divided by major axis length
+
+---
+
+## Technology Stack
+
+| Layer | Tools & Libraries | Role in BEANWISE |
+| :--- | :--- | :--- |
+| **Language** | Python 3.12 | Core programming and pipeline execution |
+| **Machine Learning** | Scikit-learn, XGBoost | Preprocessing pipelines, SVC algorithm, cross-validation |
+| **Data Processing** | Pandas, NumPy | Data cleaning, matrix computations, feature engineering |
+| **Web Framework** | Streamlit | Responsive web application interface and telemetry |
+| **Interactive Charts** | Plotly | Real-time confidence bar charts and distribution plots |
+| **Persistence** | Joblib | Serialization of the trained model and label encoders |
+| **Testing** | Pytest | 49 automated unit and regression tests (100% pass rate) |
+
+---
+
+## Clean Repository Structure
+
+The project follows a clean academic organization:
 
 ```text
 BEANWISE/
-├── .gitignore                      # Excludes venv, large CSVs, caches, raw datasets (Rule 19)
-├── README.md                       # Comprehensive project documentation (Rule 22)
-├── requirements.txt                # Pip package requirements
-├── app.py                          # Primary Streamlit web application launcher
-├── pytest.ini                      # Pytest runner configuration
+├── .gitignore
+├── README.md
+├── requirements.txt
+├── app.py
+├── pytest.ini
 │
 ├── .streamlit/
-│   └── config.toml                 # Dark theme interface configuration
+│   └── config.toml
 │
-├── data/                           # Sample data & acquisition notes (Rule 18)
-│   ├── raw/                        # Original source files (Dry_Bean_Dataset.xlsx, .arff, .txt)
-│   ├── processed/                  # Cleaned & partitioned data (cleaned_dry_beans.csv, etc.)
-│   ├── external/                   # Optional external benchmark partition
-│   └── README.md                   # Column definitions, notes & UCI download links
+├── data/
+│   ├── sample_beans.csv
+│   ├── README.md
+│   └── raw/
 │
-├── notebooks/                      # Jupyter / Google Colab research notebooks (Rule 18)
+├── notebooks/
 │   ├── 02_Exploratory_Data_Analysis.ipynb
 │   ├── 03_Data_Cleaning_Preprocessing.ipynb
 │   ├── 04_Feature_Engineering_Selection.ipynb
@@ -124,80 +171,58 @@ BEANWISE/
 │   ├── 06_Final_Model_Evaluation.ipynb
 │   └── phase 1.py
 │
-├── src/                            # Python scripts & Streamlit app files (Rule 18)
-│   ├── app.py                      # Main Streamlit web application
-│   ├── config/                     # Relative path settings & constants
-│   ├── scripts/                    # Standalone utility & generation scripts
-│   ├── data/                       # Dataset inspection & SHA-256 verification
-│   ├── preprocessing/              # Data cleaning & validation
-│   ├── features/                   # Domain ratio feature engineering
-│   ├── models/                     # ML training, baseline models & tuning
-│   ├── evaluation/                 # Metrics calculator & confusion analyzer
-│   ├── prediction/                 # Real-time inference engine & input validation
-│   ├── visualization/              # Plotly interactive plotting modules
-│   ├── utils/                      # Logging & system helpers
-│   ├── artifacts/                  # Trained ML models (best_model.joblib, encoders)
-│   └── assets/                     # 7 bean photographs & batch template CSV
+├── src/
+│   ├── app.py
+│   ├── config/
+│   ├── preprocessing/
+│   ├── features/
+│   ├── models/
+│   ├── prediction/
+│   ├── visualization/
+│   ├── utils/
+│   ├── artifacts/
+│   │   ├── models/
+│   │   ├── encoders/
+│   │   └── metadata/
+│   ├── assets/
+│   │   ├── bean_images/
+│   │   └── templates/
+│   └── scripts/
 │
-├── docs/                           # Final PDF report & PPT slides (Rule 18)
-│   ├── FINAL PROJECT DOCUMENTATION.pdf  # Authoritative B.Tech project report
-│   ├── BEANWISE_Final_Presentation.pptx # Project presentation slide deck
-│   ├── BEANWISE_Final_Presentation.pdf  # Exported presentation PDF
-│   ├── BEANWISE PRESENTATION.pptx       # Comprehensive defense slide deck
-│   ├── reports/                         # Phase-wise evaluation summaries & charts
-│   └── references/                      # Citations & academic references
+├── docs/
+│   ├── FINAL PROJECT DOCUMENTATION.pdf
+│   ├── BEANWISE PRESENTATION.pptx
+│   └── IDS ASSIGNMENTS/
 │
-└── tests/                          # Automated Pytest suite (49 tests)
+└── tests/
 ```
 
 ---
 
-## 6. Exact Commands to Run the Application & Tests
+## How to Install and Run
 
-### Installation
-Open a terminal (PowerShell, Command Prompt, or VS Code terminal):
-
+### 1. Clone the Repository
 ```bash
-# 1. Clone your repository (or open project folder)
-cd "C:\Users\A.VARUN KUMAR REDDY\OneDrive\Desktop\BEANWISE_ORGANIZED"
+git clone https://github.com/varunkumarreddy-varu/BEANWISE.git
+cd BEANWISE
+```
 
-# 2. Install dependencies
+### 2. Install Dependencies
+```bash
 pip install -r requirements.txt
 ```
 
-### Run the Streamlit Application
+### 3. Launch the Web Application
 ```bash
 python -m streamlit run app.py
 ```
-*(Alternatively, launching directly from `src/` works identically:)*
-```bash
-python -m streamlit run src/app.py
-```
-Open your browser to: **`http://localhost:8501`**
 
-### Run Automated Tests (49 Tests)
+After running the command, open your browser and navigate to:  
+👉 **[http://localhost:8501](http://localhost:8501)**
+
+### 4. Run Automated Tests
 ```bash
 python -m pytest -v
 ```
 
----
-
-## 7. Git Workflow & Best Practices (Rules 20 & 21)
-
-To demonstrate steady progress and clean development history:
-1. **Never upload large files or caches:** Large CSVs, raw Excel spreadsheets, and virtual environments (`venv/`) are excluded by `.gitignore`.
-2. **Work in feature branches:** Instead of committing everything straight to `main`:
-   ```bash
-   # Create a feature branch for feature engineering
-   git checkout -b feature-engineering
-   git add src/features/
-   git commit -m "Implement 6 domain morphological ratio features"
-   git push origin feature-engineering
-
-   # Create a feature branch for the modeling dashboard
-   git checkout -b modeling-dashboard
-   git add src/app.py app.py
-   git commit -m "Add settings telemetry, diagnostics, and preset selectors to app"
-   git push origin modeling-dashboard
-   ```
-3. **Merge via Pull Requests:** On GitHub, open a Pull Request from your feature branch into `main` and merge it after reviewing the changes.
+All 49 tests will execute and confirm system integrity in under 30 seconds.
