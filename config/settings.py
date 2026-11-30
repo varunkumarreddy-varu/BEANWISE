@@ -60,7 +60,11 @@ SOURCE_DIR: Path = PROJECT_ROOT / "src"
 LOGS_DIR: Path = PROJECT_ROOT / "logs"
 NOTEBOOKS_DIR: Path = PROJECT_ROOT / "notebooks"
 TESTS_DIR: Path = PROJECT_ROOT / "tests"
-SCRIPTS_DIR: Path = PROJECT_ROOT / "scripts"
+SCRIPTS_DIR: Path = (
+    PROJECT_ROOT / "src" / "scripts"
+    if (PROJECT_ROOT / "src" / "scripts").is_dir()
+    else PROJECT_ROOT / "scripts"
+)
 
 # Map of all core directories for systematic auditing and creation
 ALL_DIRECTORIES: Dict[str, Path] = {
@@ -201,6 +205,16 @@ def ensure_project_directories(base_path: Optional[Path] = None) -> Dict[str, bo
 
 def verify_required_directories(base_path: Optional[Path] = None) -> Tuple[bool, List[str]]:
     root = base_path or PROJECT_ROOT
+    reports_base = (
+        root / "docs" / "reports"
+        if (root / "docs" / "reports").is_dir()
+        else root / "reports"
+    )
+    artifacts_base = (
+        root / "src" / "artifacts"
+        if (root / "src" / "artifacts").is_dir()
+        else root / "artifacts"
+    )
     required_dirs = [
         root / ".streamlit",
         root / "config",
@@ -217,14 +231,14 @@ def verify_required_directories(base_path: Optional[Path] = None) -> Tuple[bool,
         root / "src" / "models",
         root / "src" / "evaluation",
         root / "src" / "utils",
-        root / "artifacts",
-        root / "artifacts" / "models",
-        root / "artifacts" / "scalers",
-        root / "artifacts" / "encoders",
-        root / "reports",
-        root / "reports" / "figures",
-        root / "reports" / "tables",
-        root / "reports" / "final_report",
+        artifacts_base,
+        artifacts_base / "models",
+        artifacts_base / "scalers",
+        artifacts_base / "encoders",
+        reports_base,
+        reports_base / "figures",
+        reports_base / "tables",
+        reports_base / "final_report",
         root / "logs",
         root / "tests",
         root / "docs",
