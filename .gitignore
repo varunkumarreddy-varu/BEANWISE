@@ -54,6 +54,8 @@ artifacts/
 # 7. Operational Logs & Runtime Output
 logs/*
 *.log
+reports/
+
 
 # 8. Operating System & Editor Files
 .DS_Store
