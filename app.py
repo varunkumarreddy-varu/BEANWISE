@@ -1228,382 +1228,137 @@ elif selected_section == "Model Insights":
 
 
 # ==============================================================================
-# 6. SETTINGS (SYSTEM CONFIGURATION & DIAGNOSTICS DASHBOARD)
+# 6. SETTINGS (DATASET INFO, MODEL INFO & REQUIRED FEATURES)
 # ==============================================================================
 elif selected_section == "Settings":
-    st.markdown("<div class='card-title'>System Configuration & Diagnostics Dashboard</div>", unsafe_allow_html=True)
+    st.markdown("<div class='card-title'>Settings & Platform Information</div>", unsafe_allow_html=True)
     st.markdown(
         """
-        <p style="font-size: 13px; color: #9CA3AF; margin-top: -6px; margin-bottom: 18px;">
-            Production platform telemetry, machine learning model specifications, pipeline diagnostics, and session state controls.
+        <p style="font-size: 13px; color: #9CA3AF; margin-top: -6px; margin-bottom: 20px;">
+            Overview of the benchmark dataset, trained machine learning model specifications, required input features, and application controls.
         </p>
         """,
         unsafe_allow_html=True,
     )
 
-    # Fetch cached telemetry & metadata
-    telemetry = get_platform_telemetry()
-    eval_stats = telemetry.get("evaluation", {})
-    model_stats = telemetry.get("model", {})
-    ds_stats = telemetry.get("dataset", {})
+    col1, col2 = st.columns(2)
 
-    # Top KPI Banner (4 Quick Telemetry Metric Cards)
-    k1, k2, k3, k4 = st.columns(4)
-    with k1:
+    with col1:
         st.markdown(
             f"""
-            <div class="kpi-card">
-                <div class="kpi-title">Classifier Engine</div>
-                <div class="kpi-value">{model_stats.get('estimator_type', 'SVC')} ({model_stats.get('kernel', 'rbf').upper()})</div>
-                <div class="kpi-sub">StandardScaler + SVC (C={model_stats.get('C', 2.0)})</div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-    with k2:
-        acc_pct = f"{eval_stats.get('test_accuracy', 0.9222) * 100:.2f}%"
-        st.markdown(
-            f"""
-            <div class="kpi-card">
-                <div class="kpi-title">Verified Test Accuracy</div>
-                <div class="kpi-value">{acc_pct}</div>
-                <div class="kpi-sub">Macro F1: {eval_stats.get('test_macro_f1', 0.9334):.4f} (2,032 samples)</div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-    with k3:
-        st.markdown(
-            """
-            <div class="kpi-card">
-                <div class="kpi-title">Feature Dimensions</div>
-                <div class="kpi-value">16 ➔ 22</div>
-                <div class="kpi-sub">16 Raw Measurements + 6 Engineered Ratios</div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-    with k4:
-        st.markdown(
-            """
-            <div class="kpi-card">
-                <div class="kpi-title">Subsystem Health</div>
-                <div class="kpi-value" style="color: #10B981;">7 / 7 OK</div>
-                <div class="kpi-sub">All Artifacts & Pipelines Verified</div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
-    # 4 Main Functional Dashboard Tabs
-    tab_overview, tab_model, tab_diag, tab_session = st.tabs([
-        "Platform Overview",
-        "Model & Dataset Telemetry",
-        "System Diagnostics",
-        "Session & Preferences",
-    ])
-
-    # --------------------------------------------------------------------------
-    # TAB 1: PLATFORM OVERVIEW & TECH STACK
-    # --------------------------------------------------------------------------
-    with tab_overview:
-        c_spec, c_stack = st.columns(2)
-        with c_spec:
-            st.markdown(
-                f"""
-                <div class="content-card">
-                    <div style="font-size: 14px; font-weight: 600; color: #F3F4F6; margin-bottom: 12px;">Platform Architecture</div>
-                    <table class="spec-table">
-                        <tr><td class="spec-label">Application Name</td><td class="spec-value">{PROJECT_NAME}</td></tr>
-                        <tr><td class="spec-label">Platform Version</td><td class="spec-value">1.0.0 (Production Release)</td></tr>
-                        <tr><td class="spec-label">Release Status</td><td class="spec-value"><span class="badge-verified">Verified Active</span></td></tr>
-                        <tr><td class="spec-label">Primary Classifier</td><td class="spec-value">Support Vector Classifier (SVC)</td></tr>
-                        <tr><td class="spec-label">Estimator Core</td><td class="spec-value">sklearn.svm._classes.SVC</td></tr>
-                        <tr><td class="spec-label">Kernel Function</td><td class="spec-value">Radial Basis Function (RBF)</td></tr>
-                        <tr><td class="spec-label">Raw Features</td><td class="spec-value">16 Physical Computer Vision Measures</td></tr>
-                        <tr><td class="spec-label">Engineered Features</td><td class="spec-value">6 Domain Geometric Ratios</td></tr>
-                        <tr><td class="spec-label">Total Model Inputs</td><td class="spec-value">22 Numerical Features</td></tr>
-                        <tr><td class="spec-label">Target Classes</td><td class="spec-value">7 Varieties ({", ".join(TARGET_CLASSES)})</td></tr>
-                        <tr><td class="spec-label">Dataset Source</td><td class="spec-value">UCI Dry Bean Dataset (ID: 602)</td></tr>
-                        <tr><td class="spec-label">Model Artifact File</td><td class="spec-value">best_model.joblib</td></tr>
-                    </table>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-
-        with c_stack:
-            st.markdown(
-                f"""
-                <div class="content-card">
-                    <div style="font-size: 14px; font-weight: 600; color: #F3F4F6; margin-bottom: 12px;">Runtime & Technology Stack</div>
-                    <table class="spec-table">
-                        <tr><td class="spec-label">Python Runtime</td><td class="spec-value">{sys.version.split()[0]} (64-bit Windows)</td></tr>
-                        <tr><td class="spec-label">Streamlit Engine</td><td class="spec-value">v{st.__version__}</td></tr>
-                        <tr><td class="spec-label">Scikit-learn</td><td class="spec-value">v{get_pkg_version('scikit-learn', sklearn)}</td></tr>
-                        <tr><td class="spec-label">Pandas DataFrames</td><td class="spec-value">v{get_pkg_version('pandas', pd)}</td></tr>
-                        <tr><td class="spec-label">NumPy Linear Algebra</td><td class="spec-value">v{get_pkg_version('numpy', np)}</td></tr>
-                        <tr><td class="spec-label">SciPy Optimization</td><td class="spec-value">v{get_pkg_version('scipy', scipy)}</td></tr>
-                        <tr><td class="spec-label">Joblib Serialization</td><td class="spec-value">v{get_pkg_version('joblib', joblib)}</td></tr>
-                        <tr><td class="spec-label">Plotly Graphics</td><td class="spec-value">v{get_pkg_version('plotly', plotly)}</td></tr>
-                        <tr><td class="spec-label">Pytest Test Suite</td><td class="spec-value">v{get_pkg_version('pytest', None)} (49 Tests Passing)</td></tr>
-                    </table>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-
-    # --------------------------------------------------------------------------
-    # TAB 2: MODEL & DATASET TELEMETRY
-    # --------------------------------------------------------------------------
-    with tab_model:
-        c_mod, c_ds = st.columns(2)
-        with c_mod:
-            st.markdown(
-                f"""
-                <div class="content-card">
-                    <div style="font-size: 14px; font-weight: 600; color: #F3F4F6; margin-bottom: 12px;">Machine Learning Model Artifact</div>
-                    <table class="spec-table">
-                        <tr><td class="spec-label">Model Pipeline</td><td class="spec-value">StandardScaler ➔ SVC</td></tr>
-                        <tr><td class="spec-label">Regularization (C)</td><td class="spec-value">{model_stats.get('C', 2.0)}</td></tr>
-                        <tr><td class="spec-label">Kernel Parameter</td><td class="spec-value">{model_stats.get('kernel', 'rbf')}</td></tr>
-                        <tr><td class="spec-label">Gamma Parameter</td><td class="spec-value">{model_stats.get('gamma', 'scale')}</td></tr>
-                        <tr><td class="spec-label">Pre-scaling Included</td><td class="spec-value">Yes (Pipeline-Encapsulated)</td></tr>
-                        <tr><td class="spec-label">Artifact Relative Path</td><td class="spec-value">artifacts/models/best_model.joblib</td></tr>
-                        <tr><td class="spec-label">Artifact File Size</td><td class="spec-value">{model_stats.get('size_kb', 505.4):.1f} KB</td></tr>
-                        <tr><td class="spec-label">Last Modified Date</td><td class="spec-value">{model_stats.get('mtime', '2026-11-26 18:47:31')}</td></tr>
-                        <tr><td class="spec-label">Expected Input Features</td><td class="spec-value">22 Features</td></tr>
-                        <tr><td class="spec-label">Probability Support</td><td class="spec-value">Calibrated Softmax (Decision Scores)</td></tr>
-                        <tr><td class="spec-label">Independent Test Samples</td><td class="spec-value">{eval_stats.get('test_sample_count', 2032):,}</td></tr>
-                        <tr><td class="spec-label">Verified Test Accuracy</td><td class="spec-value">{eval_stats.get('test_accuracy', 0.9222)*100:.2f}%</td></tr>
-                        <tr><td class="spec-label">Balanced Accuracy</td><td class="spec-value">{eval_stats.get('test_balanced_accuracy', 0.9326)*100:.2f}%</td></tr>
-                        <tr><td class="spec-label">Macro F1-Score</td><td class="spec-value">{eval_stats.get('test_macro_f1', 0.9334):.4f}</td></tr>
-                        <tr><td class="spec-label">Weighted F1-Score</td><td class="spec-value">{eval_stats.get('test_weighted_f1', 0.9224):.4f}</td></tr>
-                        <tr><td class="spec-label">Per-Sample Latency</td><td class="spec-value">{eval_stats.get('latency_per_sample_ms', 0.4326):.3f} ms</td></tr>
-                    </table>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-
-        with c_ds:
-            st.markdown(
-                f"""
-                <div class="content-card">
-                    <div style="font-size: 14px; font-weight: 600; color: #F3F4F6; margin-bottom: 12px;">UCI Dataset Telemetry</div>
-                    <table class="spec-table">
-                        <tr><td class="spec-label">Dataset Name</td><td class="spec-value">UCI Dry Bean Dataset (ID: 602)</td></tr>
-                        <tr><td class="spec-label">Original Record Count</td><td class="spec-value">{ds_stats.get('raw_records', 13611):,} records</td></tr>
-                        <tr><td class="spec-label">Duplicates Removed</td><td class="spec-value">{ds_stats.get('duplicates', 68):,} exact duplicate rows (0.50%)</td></tr>
-                        <tr><td class="spec-label">Cleaned Dataset Count</td><td class="spec-value">{ds_stats.get('clean_records', 13543):,} records</td></tr>
-                        <tr><td class="spec-label">Numerical Features</td><td class="spec-value">16 Original Image Measurements</td></tr>
-                        <tr><td class="spec-label">Target Column</td><td class="spec-value">Class (Categorical Variety)</td></tr>
-                        <tr><td class="spec-label">Number of Classes</td><td class="spec-value">7 Cultivars</td></tr>
-                        <tr><td class="spec-label">Training Partition</td><td class="spec-value">9,479 samples (70.0%)</td></tr>
-                        <tr><td class="spec-label">Validation Partition</td><td class="spec-value">2,032 samples (15.0%)</td></tr>
-                        <tr><td class="spec-label">Testing Partition</td><td class="spec-value">2,032 samples (15.0%)</td></tr>
-                        <tr><td class="spec-label">Majority Class</td><td class="spec-value">DERMASON ({ds_stats.get('majority_count', 3546):,} samples, 26.2%)</td></tr>
-                        <tr><td class="spec-label">Minority Class</td><td class="spec-value">BOMBAY ({ds_stats.get('minority_count', 522):,} samples, 3.8%)</td></tr>
-                        <tr><td class="spec-label">Class Imbalance Ratio</td><td class="spec-value">6.79 : 1 (Max to Min)</td></tr>
-                        <tr><td class="spec-label">Source Attribution</td><td class="spec-value">Koklu & Ozkan (Computers & Electronics in Ag, 2020)</td></tr>
-                    </table>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-
-    # --------------------------------------------------------------------------
-    # TAB 3: SYSTEM DIAGNOSTICS & HEALTH CHECKS
-    # --------------------------------------------------------------------------
-    with tab_diag:
-        d_top1, d_top2 = st.columns([3, 1])
-        with d_top1:
-            st.markdown(
-                """
-                <div style="font-size: 14px; font-weight: 600; color: #F3F4F6; margin-bottom: 2px;">Automated Subsystem Verification</div>
-                <p style="font-size: 12px; color: #9CA3AF; margin-bottom: 12px;">Validates artifact serialization, pipeline integrity, dimensional alignment, and static asset presence.</p>
-                """,
-                unsafe_allow_html=True,
-            )
-        with d_top2:
-            diag_clicked = st.button("Run Full Diagnostics", type="primary", use_container_width=True)
-
-        if diag_clicked:
-            st.session_state.diag_timestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-
-        # Execute lightweight diagnostic checks
-        diag_results = run_system_diagnostics()
-        diag_time = st.session_state.get("diag_timestamp", "System Startup Verification")
-        all_passed = all(d["status"] == "Verified" for d in diag_results)
-
-        st.markdown(
-            f"""
-            <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 6px; padding: 10px 14px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center;">
-                <div>
-                    <span style="color: #10B981; font-weight: 600; font-size: 13px;">System Status: All 7 Subsystems Verified (Operational)</span>
-                    <span style="color: #94A3B8; font-size: 12px; margin-left: 10px;">&bull; Execution Timestamp: {diag_time}</span>
-                </div>
-                <span class="badge-verified">Pass 7/7</span>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
-        for item in diag_results:
-            badge_cls = "badge-verified" if item["status"] == "Verified" else ("badge-warning" if item["status"] == "Warning" else "badge-unavailable")
-            st.markdown(
-                f"""
-                <div class="diag-item">
-                    <div>
-                        <div class="diag-title">{item['name']}</div>
-                        <div class="diag-detail">{item['detail']}</div>
-                    </div>
-                    <span class="{badge_cls}">{item['status']}</span>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-
-        with st.expander("Advanced Pipeline Architecture Inspection", expanded=st.session_state.preferences.get("show_diagnostics_advanced", False)):
-            st.code(
-                f"""Pipeline Architecture Inspection:
-Step 1: 'scaler'      -> StandardScaler(copy=True, with_mean=True, with_std=True)
-                         Input features: 22
-Step 2: 'classifier'  -> SVC(C=2.0, break_ties=False, cache_size=200, class_weight=None, coef0=0.0,
-                             decision_function_shape='ovr', degree=3, gamma='scale', kernel='rbf',
-                             max_iter=-1, probability=False, random_state=42, shrinking=True,
-                             tol=0.001, verbose=False)
-Decision Function:      Supported (Shape: n_samples x 7 classes)
-Confidence Engine:      Calibrated Softmax over decision distances (margin-based separation)
-Target Encoder:         LabelEncoder(classes_={TARGET_CLASSES})
-Feature Mapping:        16 Raw Computer Vision Measures + 6 Domain Engineering Indicators = 22 Augmented Features
-""",
-                language="text",
-            )
-
-    # --------------------------------------------------------------------------
-    # TAB 4: SESSION MAINTENANCE & PREFERENCES
-    # --------------------------------------------------------------------------
-    with tab_session:
-        s_left, s_right = st.columns(2)
-        with s_left:
-            st.markdown(
-                """
-                <div class="content-card">
-                    <div style="font-size: 14px; font-weight: 600; color: #F3F4F6; margin-bottom: 12px;">Session State Management</div>
-                """,
-                unsafe_allow_html=True,
-            )
-
-            hist_count = len(st.session_state.history)
-            last_ts = st.session_state.history[-1]["timestamp"] if hist_count > 0 else "None in current session"
-            active_bm = st.session_state.get("selected_benchmark", "Custom Measurements")
-
-            st.markdown(
-                f"""
-                <table class="spec-table" style="margin-bottom: 16px;">
-                    <tr><td class="spec-label">Session Predictions Logged</td><td class="spec-value">{hist_count} records</td></tr>
-                    <tr><td class="spec-label">Last Prediction Timestamp</td><td class="spec-value">{last_ts}</td></tr>
-                    <tr><td class="spec-label">Active Input Preset</td><td class="spec-value">{active_bm}</td></tr>
+            <div class="content-card" style="margin-bottom: 20px;">
+                <div style="font-size: 15px; font-weight: 600; color: #38BDF8; margin-bottom: 12px;">Dataset Information</div>
+                <table class="spec-table">
+                    <tr><td class="spec-label">Dataset Name</td><td class="spec-value">Dry Bean Dataset (UCI ID: 602)</td></tr>
+                    <tr><td class="spec-label">Total Raw Records</td><td class="spec-value">13,611 grains</td></tr>
+                    <tr><td class="spec-label">Duplicates Removed</td><td class="spec-value">68 exact duplicates</td></tr>
+                    <tr><td class="spec-label">Cleaned Dataset</td><td class="spec-value">13,543 records</td></tr>
+                    <tr><td class="spec-label">Target Cultivars (7)</td><td class="spec-value">{", ".join(TARGET_CLASSES)}</td></tr>
+                    <tr><td class="spec-label">Training Partition</td><td class="spec-value">9,479 samples (70%)</td></tr>
+                    <tr><td class="spec-label">Validation Partition</td><td class="spec-value">2,032 samples (15%)</td></tr>
+                    <tr><td class="spec-label">Testing Partition</td><td class="spec-value">2,032 samples (15%)</td></tr>
+                    <tr><td class="spec-label">Source Citation</td><td class="spec-value">Koklu &amp; Ozkan (Computers &amp; Electronics in Ag, 2020)</td></tr>
+                    <tr><td class="spec-label">Repository Link</td><td class="spec-value"><a href="https://archive.ics.uci.edu/dataset/602/dry+bean+dataset" target="_blank" style="color: #38BDF8;">archive.ics.uci.edu/dataset/602</a></td></tr>
                 </table>
-                """,
-                unsafe_allow_html=True,
-            )
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
-            # Action A: Clear Prediction History
-            st.markdown("<div style='font-size: 13px; font-weight: 600; color: #E5E7EB; margin-top: 10px;'>Action A: Clear Prediction History</div>", unsafe_allow_html=True)
-            st.markdown("<p style='font-size: 12px; color: #9CA3AF; margin-bottom: 8px;'>Removes all logged predictions from current browser memory. Model files and dataset remain untouched.</p>", unsafe_allow_html=True)
+        st.markdown(
+            """
+            <div class="content-card">
+                <div style="font-size: 15px; font-weight: 600; color: #38BDF8; margin-bottom: 12px;">Application Controls & Preferences</div>
+            """,
+            unsafe_allow_html=True,
+        )
 
-            confirm_clear = st.checkbox("I confirm clearing the session prediction log.", key="confirm_clear_history")
-            if st.button("Clear Prediction History", disabled=not confirm_clear, use_container_width=True):
-                st.session_state.history = []
-                st.success("Session prediction history cleared successfully.")
-                st.rerun()
+        show_chart = st.checkbox(
+            "Show Probability Distribution Chart in Predictions",
+            value=st.session_state.preferences.get("show_prob_chart", True),
+            help="Displays the probability bar chart across all 7 cultivars in single-seed prediction.",
+        )
+        st.session_state.preferences["show_prob_chart"] = show_chart
 
-            st.markdown("<hr style='border-color: #1F2937; margin: 18px 0;'>", unsafe_allow_html=True)
+        hist_count = len(st.session_state.history)
+        st.markdown(
+            f"""
+            <div style="font-size: 13px; color: #D1D5DB; margin-top: 10px; margin-bottom: 8px;">
+                Prediction History Log: <strong>{hist_count}</strong> records in current session
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
-            # Action B: Full Session State Reset
-            st.markdown("<div style='font-size: 13px; font-weight: 600; color: #E5E7EB;'>Action B: Reset Application State</div>", unsafe_allow_html=True)
-            st.markdown("<p style='font-size: 12px; color: #9CA3AF; margin-bottom: 8px;'>Restores all 16 input fields to verified canonical Dermason defaults, resets benchmark selection, and clears temporary results.</p>", unsafe_allow_html=True)
+        if st.button("Clear Prediction History", disabled=(hist_count == 0), use_container_width=True):
+            st.session_state.history = []
+            st.success("Session prediction history cleared.")
+            st.rerun()
 
-            confirm_reset = st.checkbox("I confirm resetting all inputs and session state to factory defaults.", key="confirm_reset_state")
-            if st.button("Execute Full Session Reset", disabled=not confirm_reset, use_container_width=True, type="secondary"):
-                st.session_state.history = []
-                st.session_state.example_inputs = None
-                st.session_state.last_result = None
-                st.session_state.selected_benchmark = "Custom Measurements"
-                for feat, default_val in CANONICAL_DEFAULT_SAMPLE.items():
-                    st.session_state[f"input_{feat}"] = float(default_val)
-                st.success("Session state restored to factory defaults.")
-                st.rerun()
+        st.markdown("</div>", unsafe_allow_html=True)
 
-            st.markdown("</div>", unsafe_allow_html=True)
+    with col2:
+        st.markdown(
+            """
+            <div class="content-card" style="margin-bottom: 20px;">
+                <div style="font-size: 15px; font-weight: 600; color: #10B981; margin-bottom: 12px;">Machine Learning Model Information</div>
+                <table class="spec-table">
+                    <tr><td class="spec-label">Model Pipeline</td><td class="spec-value">StandardScaler + Support Vector Classifier</td></tr>
+                    <tr><td class="spec-label">Algorithm</td><td class="spec-value">Support Vector Machine (SVC)</td></tr>
+                    <tr><td class="spec-label">Kernel Function</td><td class="spec-value">Radial Basis Function (RBF)</td></tr>
+                    <tr><td class="spec-label">Regularization (C)</td><td class="spec-value">2.0</td></tr>
+                    <tr><td class="spec-label">Gamma Parameter</td><td class="spec-value">scale</td></tr>
+                    <tr><td class="spec-label">Held-Out Test Samples</td><td class="spec-value">2,032 samples (unseen in training)</td></tr>
+                    <tr><td class="spec-label">Test Accuracy</td><td class="spec-value"><span class="badge-verified">92.22%</span></td></tr>
+                    <tr><td class="spec-label">Balanced Accuracy</td><td class="spec-value">93.26%</td></tr>
+                    <tr><td class="spec-label">Macro F1-Score</td><td class="spec-value">0.9334</td></tr>
+                    <tr><td class="spec-label">Average Inference Speed</td><td class="spec-value">0.43 ms per grain</td></tr>
+                    <tr><td class="spec-label">Model Artifact File</td><td class="spec-value">best_model.joblib</td></tr>
+                </table>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
-        with s_right:
-            st.markdown(
-                """
-                <div class="content-card">
-                    <div style="font-size: 14px; font-weight: 600; color: #F3F4F6; margin-bottom: 12px;">Application Preferences</div>
-                """,
-                unsafe_allow_html=True,
-            )
+        st.markdown(
+            """
+            <div class="content-card">
+                <div style="font-size: 15px; font-weight: 600; color: #F59E0B; margin-bottom: 12px;">Required Model Features (22 Total)</div>
+                <div style="font-size: 13px; font-weight: 600; color: #E5E7EB; margin-bottom: 6px;">16 Raw Computer Vision Features:</div>
+                <p style="font-size: 12px; color: #9CA3AF; line-height: 1.6; margin-bottom: 12px;">
+                    <code>Area</code>, <code>Perimeter</code>, <code>MajorAxisLength</code>, <code>MinorAxisLength</code>,
+                    <code>AspectRation</code>, <code>Eccentricity</code>, <code>ConvexArea</code>, <code>EquivDiameter</code>,
+                    <code>Extent</code>, <code>Solidity</code>, <code>roundness</code>, <code>Compactness</code>,
+                    <code>ShapeFactor1</code>, <code>ShapeFactor2</code>, <code>ShapeFactor3</code>, <code>ShapeFactor4</code>
+                </p>
+                <div style="font-size: 13px; font-weight: 600; color: #E5E7EB; margin-bottom: 6px;">6 Engineered Morphological Ratios (Auto-computed):</div>
+                <p style="font-size: 12px; color: #9CA3AF; line-height: 1.6; margin-bottom: 0;">
+                    <code>Area_to_Perimeter</code> (A / P),<br>
+                    <code>Axis_Ratio</code> (MajorAxis / MinorAxis),<br>
+                    <code>Axis_Difference</code> (MajorAxis - MinorAxis),<br>
+                    <code>Convex_Area_Ratio</code> (ConvexArea / Area),<br>
+                    <code>Compactness_Roundness_Ratio</code> (Compactness / roundness),<br>
+                    <code>EquivDiameter_to_MajorAxis</code> (EquivDiameter / MajorAxis)
+                </p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
-            # 1. Precision preference
-            precision_opts = {2: "2 Decimal Places (Standard - 0.01)", 4: "4 Decimal Places (High Precision - 0.0001)", 6: "6 Decimal Places (Scientific)"}
-            current_prec = st.session_state.preferences.get("precision", 2)
-            selected_prec_val = st.selectbox(
-                "Numerical Precision Display:",
-                options=list(precision_opts.keys()),
-                format_func=lambda x: precision_opts[x],
-                index=list(precision_opts.keys()).index(current_prec) if current_prec in precision_opts else 0,
-                help="Controls precision for displayed probability percentages and metric scores across the interface.",
-            )
-            st.session_state.preferences["precision"] = selected_prec_val
-
-            # 2. Probability chart toggle
-            show_chart = st.checkbox(
-                "Display Probability Distribution Chart in Single Prediction",
-                value=st.session_state.preferences.get("show_prob_chart", True),
-                help="When enabled, renders the horizontal Plotly probability chart across all 7 varieties.",
-            )
-            st.session_state.preferences["show_prob_chart"] = show_chart
-
-            # 3. Latency toggle
-            show_latency = st.checkbox(
-                "Display Real-Time Inference Latency in Prediction Banner",
-                value=st.session_state.preferences.get("show_latency", True),
-                help="When enabled, displays the measured inference latency in milliseconds.",
-            )
-            st.session_state.preferences["show_latency"] = show_latency
-
-            # 4. Advanced diagnostics default
-            show_adv_diag = st.checkbox(
-                "Expand Advanced Pipeline Inspection by Default in Diagnostics",
-                value=st.session_state.preferences.get("show_diagnostics_advanced", False),
-                help="When enabled, automatically expands the full Scikit-learn estimator inspection tree.",
-            )
-            st.session_state.preferences["show_diagnostics_advanced"] = show_adv_diag
-
-            st.markdown("</div>", unsafe_allow_html=True)
-
-            # Section 8: About BEANWISE
-            st.markdown(
-                """
-                <div class="about-box">
-                    <div style="font-size: 14px; font-weight: 700; color: #38BDF8; margin-bottom: 4px;">About BEANWISE</div>
-                    <div style="font-size: 13px; color: #F3F4F6; font-weight: 600; margin-bottom: 2px;">AI-Powered Dry Bean Classification Platform</div>
-                    <div style="font-size: 12px; color: #94A3B8; margin-bottom: 12px;">Individual B.Tech Data Science Project</div>
-                    <table class="spec-table" style="font-size: 12px;">
-                        <tr><td class="spec-label" style="width: 36%;">Department</td><td class="spec-value">Artificial Intelligence and Machine Learning</td></tr>
-                        <tr><td class="spec-label">Institution</td><td class="spec-value">Rajiv Gandhi University of Knowledge Technologies, SriKakulam</td></tr>
-                        <tr><td class="spec-label">Academic Year</td><td class="spec-value">2026–2027</td></tr>
-                        <tr><td class="spec-label">Project Mentor</td><td class="spec-value">CH. SATHEESH SIR</td></tr>
-                        <tr><td class="spec-label">Dataset</td><td class="spec-value">UCI Dry Bean Dataset (Koklu & Ozkan, 2020)</td></tr>
-                    </table>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
+    st.markdown(
+        """
+        <div class="about-box" style="margin-top: 20px;">
+            <div style="font-size: 14px; font-weight: 700; color: #38BDF8; margin-bottom: 4px;">BEANWISE &bull; Academic Project Information</div>
+            <table class="spec-table" style="font-size: 12px;">
+                <tr><td class="spec-label" style="width: 25%;">Institution</td><td class="spec-value">Rajiv Gandhi University of Knowledge Technologies, Srikakulam (RGUKT-SKLM)</td></tr>
+                <tr><td class="spec-label">Department</td><td class="spec-value">Computer Science and Engineering &ndash; Artificial Intelligence and Machine Learning</td></tr>
+                <tr><td class="spec-label">Academic Year</td><td class="spec-value">2026–2027</td></tr>
+                <tr><td class="spec-label">Project Title</td><td class="spec-value">BEANWISE &ndash; AI-Powered Dry Bean Classification Platform</td></tr>
+            </table>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 # Clean Minimal Product Footer
 st.markdown("---")
