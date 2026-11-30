@@ -1,209 +1,203 @@
 # **BEANWISE – AI-Powered Dry Bean Classification Platform**
 
-BEANWISE is a machine learning-based web application developed to classify dry beans into seven different varieties using their physical and morphological characteristics. The system uses 16 numerical measurements obtained through computer vision techniques to identify the variety of a given bean sample.
+**Academic Institution:** Rajiv Gandhi University of Knowledge Technologies, Srikakulam (RGUKT-SKLM)  
+**Department:** Department of Computer Science and Engineering – Artificial Intelligence & Machine Learning  
+**Project Type:** B.Tech Major Data Science & Machine Learning Capstone  
+**Target Environment:** Python 3.12 (Native Windows, Streamlit, Scikit-learn, XGBoost)
 
-The project is developed using Python, Scikit-learn, XGBoost, and Streamlit. It provides an easy-to-use interface where users can enter bean measurements and get predictions. It also supports batch classification through CSV file uploads, displays prediction probabilities, and provides information and images of the seven bean varieties.
+---
 
-## **1. Key Features of the Application**
+## 1. Problem Statement & Project Overview
 
-- **Single Bean Prediction:** Users can enter all 16 morphological measurements manually and obtain the predicted bean variety.
-- **Input Validation:** The application checks whether the entered values are valid. It verifies conditions such as positive measurements, major axis length being greater than or equal to minor axis length, and convex area being greater than or equal to area.
-- **Out-of-Range Detection:** The system identifies values that fall outside the ranges observed in the training data and displays a warning when necessary.
-- **Bean Variety Images:** After prediction, the application displays an image of the corresponding bean variety.
-- **Prediction Probabilities:** Interactive Plotly charts show the estimated probabilities for all seven bean varieties.
-- **Batch Prediction:** Users can upload a CSV file containing multiple bean samples and receive predictions for all records. The results can also be downloaded.
-- **Variety Information:** A separate gallery provides information about all seven varieties, including their physical characteristics, botanical details, and common uses.
-- **Model Evaluation:** The application uses evaluation results obtained from an independent test dataset containing 2,032 samples.
+Dry beans (*Phaseolus vulgaris L.*) are among the most widely produced and consumed pulse legumes globally. Commercial seed grading and cultivar classification have traditionally relied on manual visual inspection by agricultural experts—a process that is labor-intensive, error-prone, subjective, and unable to scale to industrial grain processing facilities. Furthermore, market fraud and cultivar adulteration (such as mixing lower-value *Dermason* grains into premium *Seker* or *Bombay* batches) cause substantial commercial and economic loss.
 
-## **2. Dataset Description**
+**BEANWISE** is an AI-powered data science platform that provides real-time, automated morphological classification of dry bean grains into seven commercial varieties using 16 high-precision computer vision geometric measurements. The platform integrates a high-performance Scikit-learn pipeline with a web application built using Streamlit, featuring real-time single-sample inference, bulk batch CSV processing, interactive probability distributions, dynamic cultivar specimen galleries, and system diagnostics.
 
-The project uses the Dry Bean Dataset from the UCI Machine Learning Repository (Dataset ID: 602), introduced by Koklu and Ozkan (2020).
+---
 
-The dataset contains 13,611 original records, each representing a dry bean sample described using 16 numerical features.
+## 2. Real-World Dataset Links & Column Notes
 
-After removing duplicate records, the cleaned dataset contains 13,543 observations.
+The project utilizes the benchmark **Dry Bean Dataset** from the **UCI Machine Learning Repository** (Dataset ID: 602).
 
-**Dataset Details:**
+- **UCI Repository Dataset URL:** [https://archive.ics.uci.edu/dataset/602/dry+bean+dataset](https://archive.ics.uci.edu/dataset/602/dry+bean+dataset)
+- **Direct ZIP Download:** [https://archive.ics.uci.edu/static/public/602/dry+bean+dataset.zip](https://archive.ics.uci.edu/static/public/602/dry+bean+dataset.zip)
+- **Source Citation:** *Koklu, M., & Ozkan, I. A. (2020).* Multiclass classification of dry beans using computer vision and machine learning techniques. *Computers and Electronics in Agriculture*, 174, 105507. [DOI: 10.1016/j.compag.2020.105507](https://doi.org/10.1016/j.compag.2020.105507)
 
-- Original records: 13,611
-- Records after duplicate removal: 13,543
-- Input features: 16 numerical features
-- Additional engineered features: 6
-- Target variable: Class
-- Total bean varieties: 7
+### Dataset Overview & Partitions
+- **Original Observations:** 13,611
+- **Cleaned Dataset:** 13,543 records (68 exact duplicate samples removed)
+- **Stratified Split:** 70% Training ($N = 9,479$), 15% Validation ($N = 2,032$), 15% Held-Out Test ($N = 2,032$)
+- **Target Classes (7 Cultivars):** `SEKER`, `BARBUNYA`, `BOMBAY`, `CALI`, `HOROZ`, `SIRA`, `DERMASON`
 
-**The seven bean varieties are:**
+### Column Notes (16 Morphological Computer Vision Features)
 
-1. SEKER
-2. BARBUNYA
-3. BOMBAY
-4. CALI
-5. HOROZ
-6. SIRA
-7. DERMASON
+| # | Feature Name | Description & Formula | Physical / Geometric Interpretation |
+| :-: | :--- | :--- | :--- |
+| 1 | `Area` | $A$ (pixels) | Surface area of the grain pixel boundary. |
+| 2 | `Perimeter` | $P$ (pixels) | Circumference length along the bean edge. |
+| 3 | `MajorAxisLength` | $L_{maj}$ (pixels) | Longest dimension line passing through the bean centroid. |
+| 4 | `MinorAxisLength` | $L_{min}$ (pixels) | Longest dimension line perpendicular to the major axis. |
+| 5 | `AspectRation` | $L_{maj} / L_{min}$ | Aspect ratio; indicates seed elongation vs circularity. |
+| 6 | `Eccentricity` | $\sqrt{1 - (b/a)^2}$ | Eccentricity of equivalent ellipse ($0 \le e < 1$). |
+| 7 | `ConvexArea` | $A_{cvx}$ (pixels) | Area of the smallest enclosing convex polygon ($A_{cvx} \ge A$). |
+| 8 | `EquivDiameter` | $\sqrt{4A / \pi}$ | Diameter of a circle with equivalent surface area. |
+| 9 | `Extent` | $A / (W \times H)$ | Ratio of seed area to its bounding box. |
+| 10 | `Solidity` | $A / A_{cvx}$ | Degree of edge concavity; ratio of seed area to convex hull. |
+| 11 | `roundness` | $(4\pi \cdot A) / P^2$ | Grain circularity factor ($1.0$ for perfect circles). |
+| 12 | `Compactness` | $D_{equiv} / L_{maj}$ | Grain compactness measure. |
+| 13 | `ShapeFactor1` | $L_{maj} / A$ | First morphological shape descriptor. |
+| 14 | `ShapeFactor2` | $L_{min} / A$ | Second morphological shape descriptor. |
+| 15 | `ShapeFactor3` | $A / (\pi \cdot (L_{maj}/2)^2)$ | Third morphological shape descriptor. |
+| 16 | `ShapeFactor4` | $A / (\pi \cdot (L_{maj}/2) \cdot (L_{min}/2))$ | Fourth morphological shape descriptor. |
 
-**Dataset Partitioning:**
+### Domain-Engineered Features (6 Additional Ratios)
+To maximize boundary distinction between biologically overlapping varieties (*Dermason* vs *Sira*):
+1. **`Area_to_Perimeter`**: $A / P$
+2. **`Axis_Ratio`**: $L_{maj} / L_{min}$
+3. **`Axis_Difference`**: $L_{maj} - L_{min}$
+4. **`Convex_Area_Ratio`**: $A_{cvx} / A$
+5. **`Compactness_Roundness_Ratio`**: $\text{Compactness} / \text{roundness}$
+6. **`EquivDiameter_to_MajorAxis`**: $D_{equiv} / L_{maj}$
 
-| Dataset    | Records    |
-| ---------- | ---------- |
-| Training   | 9,479      |
-| Validation | 2,032      |
-| Testing    | 2,032      |
-| **Total**  | **13,543** |
+---
 
-The dataset is divided into training, validation, and testing sets to train the models, compare their performance, and evaluate the final model using separate data.
+## 3. Libraries & Technologies Used
 
-## **3. Machine Learning Approach and Results**
+| Category | Technologies / Libraries | Purpose in Project |
+| :--- | :--- | :--- |
+| **Language** | Python 3.12 | Core programming environment |
+| **Machine Learning** | Scikit-learn, XGBoost | Pipeline construction, cross-validation, hyperparameter tuning |
+| **Data Processing** | Pandas, NumPy | Feature engineering, deduplication, dataset partitioning |
+| **Scientific Computing** | SciPy | ANOVA hypothesis testing, distribution statistics |
+| **Model Persistence** | Joblib | Binary serialization of production pipelines and encoders |
+| **Web Application** | Streamlit, Streamlit Option Menu | Interactive user interface, KPI metrics, dynamic routing |
+| **Visualization** | Plotly, Matplotlib, Seaborn | Interactive probability bar charts, confusion matrices, PCA |
+| **Automated Testing** | Pytest | 49 regression and prediction integrity verification tests |
 
-Several machine learning algorithms were trained and compared to identify a suitable model for classifying the seven dry bean varieties.
+---
 
-The final classification system uses a Scikit-learn Pipeline consisting of:
+## 4. Main Results & Model Evaluation Scores
 
-- StandardScaler for feature scaling.
-- Support Vector Classifier (SVC) with an RBF kernel for classification.
-- Regularization parameter: C = 2.0.
-- Gamma: scale.
+The final classification pipeline combines `StandardScaler` with a `Support Vector Classifier (SVC)` utilizing a Radial Basis Function (RBF) kernel ($C = 2.0, \gamma = \text{'scale'}$), selected after 5-fold stratified cross-validation across nine benchmark algorithms.
 
-The model was selected after comparing nine machine learning algorithms using stratified 5-fold cross-validation and hyperparameter tuning.
+### Held-Out Test Evaluation ($N = 2,032$ Samples Never Seen During Training)
 
-**Final Model Performance**
+| Evaluation Metric | Score Achieved | Notes |
+| :--- | :---: | :--- |
+| **Overall Accuracy** | **92.22%** | Correct classifications across all 2,032 test samples |
+| **Balanced Accuracy** | **93.26%** | Unweighted average of per-class recall |
+| **Macro F1-Score** | **0.9334** | Harmonic mean of precision & recall across all 7 cultivars |
+| **Weighted F1-Score** | **0.9224** | F1-score weighted by individual cultivar class support |
+| **Matthews Correlation Coefficient (MCC)** | **0.9060** | Balanced correlation metric for multiclass confusion |
+| **Cohen's Kappa** | **0.9059** | Inter-rater agreement metric above chance |
+| **Multiclass ROC-AUC (One-vs-Rest)** | **0.9901** | Area under receiver operating characteristic curve |
+| **Average Inference Latency** | **0.43 ms** | Real-time classification speed per grain specimen |
 
-The selected model was evaluated on an independent test dataset containing 2,032 samples.
+---
 
-| Evaluation Metric                | Result         |
-| -------------------------------- | -------------- |
-| Accuracy                         | 92.22%         |
-| Balanced Accuracy                | 93.26%         |
-| Macro F1-Score                   | 0.9334         |
-| Weighted F1-Score                | 0.9224         |
-| Matthews Correlation Coefficient | 0.9060         |
-| Cohen's Kappa                    | 0.9059         |
-| Multiclass ROC-AUC (One-vs-Rest) | 0.9901         |
-| Average Inference Latency        | 0.43 ms/sample |
+## 5. Clean Repository Organization (Submission Rules 18 & 19)
 
-These results indicate that the model performs well across the seven bean varieties. Balanced accuracy and macro F1-score also provide a better understanding of its performance across individual classes.
+The project structure strictly adheres to the neat submission layout:
 
-## **4. Technologies and Libraries Used**
-
-| Category                   | Technologies          |
-| -------------------------- | --------------------- |
-| Programming Language       | Python 3.12           |
-| Machine Learning           | Scikit-learn, XGBoost |
-| Data Processing            | Pandas, NumPy         |
-| Statistical Analysis       | SciPy                 |
-| Model Saving and Loading   | Joblib                |
-| Web Application            | Streamlit             |
-| Interactive Visualizations | Plotly                |
-| Data Visualization         | Matplotlib, Seaborn   |
-| Automated Testing          | Pytest                |
-
-The project uses the global Python environment on Windows.
-
-## **5. How to Run the Application**
-
-To start the BEANWISE application, open a terminal in the project folder and execute:
-
-```
-python -m streamlit run app.py
-```
-
-After the application starts, open the following address in your browser:
-
-[http://localhost:8501](http://localhost:8501?utm_source=chatgpt.com)
-
-To execute the automated test suite, run:
-
-```
-python -m pytest -v
-```
-
-## **6. Project Folder Structure**
-
-The project is organized into separate folders to make the code easier to understand, maintain, and extend.
-
-```
+```text
 BEANWISE/
+├── .gitignore                      # Excludes venv, large CSVs, caches, raw datasets (Rule 19)
+├── README.md                       # Comprehensive project documentation (Rule 22)
+├── requirements.txt                # Pip package requirements
+├── app.py                          # Primary Streamlit web application launcher
+├── pytest.ini                      # Pytest runner configuration
 │
-├── app.py
-├── requirements.txt
-├── README.md
+├── .streamlit/
+│   └── config.toml                 # Dark theme interface configuration
 │
-├── config/
-│   └── settings.py
+├── data/                           # Sample data & acquisition notes (Rule 18)
+│   ├── raw/                        # Original source files (Dry_Bean_Dataset.xlsx, .arff, .txt)
+│   ├── processed/                  # Cleaned & partitioned data (cleaned_dry_beans.csv, etc.)
+│   ├── external/                   # Optional external benchmark partition
+│   └── README.md                   # Column definitions, notes & UCI download links
 │
-├── dataset/
-│   ├── raw/
-│   └── processed/
-│
-├── assets/
-│   ├── bean_images/
-│   │   ├── barbunya.jpg
-│   │   ├── bombay.jpg
-│   │   ├── cali.jpg
-│   │   ├── dermason.jpg
-│   │   ├── horoz.jpg
-│   │   ├── seker.jpg
-│   │   ├── sira.jpg
-│   │   └── IMAGE_SOURCES.md
-│   │
-│   └── templates/
-│
-├── src/
-│   ├── data/
-│   ├── preprocessing/
-│   ├── features/
-│   ├── models/
-│   ├── evaluation/
-│   └── prediction/
-│
-├── notebooks/
-│   ├── 01_Project_Initialization.ipynb
+├── notebooks/                      # Jupyter / Google Colab research notebooks (Rule 18)
 │   ├── 02_Exploratory_Data_Analysis.ipynb
 │   ├── 03_Data_Cleaning_Preprocessing.ipynb
 │   ├── 04_Feature_Engineering_Selection.ipynb
 │   ├── 05_Machine_Learning_Model_Training.ipynb
-│   └── 06_Final_Model_Evaluation.ipynb
+│   ├── 06_Final_Model_Evaluation.ipynb
+│   └── phase 1.py
 │
-├── artifacts/
-│   ├── models/
-│   ├── encoders/
-│   └── metadata/
+├── src/                            # Python scripts & Streamlit app files (Rule 18)
+│   ├── app.py                      # Main Streamlit web application
+│   ├── config/                     # Relative path settings & constants
+│   ├── scripts/                    # Standalone utility & generation scripts
+│   ├── data/                       # Dataset inspection & SHA-256 verification
+│   ├── preprocessing/              # Data cleaning & validation
+│   ├── features/                   # Domain ratio feature engineering
+│   ├── models/                     # ML training, baseline models & tuning
+│   ├── evaluation/                 # Metrics calculator & confusion analyzer
+│   ├── prediction/                 # Real-time inference engine & input validation
+│   ├── visualization/              # Plotly interactive plotting modules
+│   ├── utils/                      # Logging & system helpers
+│   ├── artifacts/                  # Trained ML models (best_model.joblib, encoders)
+│   └── assets/                     # 7 bean photographs & batch template CSV
 │
-├── reports/
-│   ├── phase2/
-│   ├── phase3/
-│   ├── phase4/
-│   ├── phase5/
-│   ├── phase6/
-│   └── final_report/
+├── docs/                           # Final PDF report & PPT slides (Rule 18)
+│   ├── FINAL PROJECT DOCUMENTATION.pdf  # Authoritative B.Tech project report
+│   ├── BEANWISE_Final_Presentation.pptx # Project presentation slide deck
+│   ├── BEANWISE_Final_Presentation.pdf  # Exported presentation PDF
+│   ├── BEANWISE PRESENTATION.pptx       # Comprehensive defense slide deck
+│   ├── reports/                         # Phase-wise evaluation summaries & charts
+│   └── references/                      # Citations & academic references
 │
-└── tests/
+└── tests/                          # Automated Pytest suite (49 tests)
 ```
 
-Each folder has a separate purpose. The notebooks contain the analysis and experiments, `src` contains the main Python modules, `artifacts` stores trained models and related files, and `tests` contains automated tests used to check the project.
+---
 
-## **7. Limitations and Future Improvements**
+## 6. Exact Commands to Run the Application & Tests
 
-Although BEANWISE provides good classification performance, there are some limitations:
+### Installation
+Open a terminal (PowerShell, Command Prompt, or VS Code terminal):
 
-- The model is trained using the available UCI Dry Bean dataset, so its performance on samples from different geographical regions or growing conditions may vary.
-- The classification depends on the accuracy of the numerical measurements supplied by the user.
-- Some varieties have similar physical characteristics, which can make classification difficult.
-- Predictions for measurements outside the training data range may be less reliable.
-- The probability values displayed by the model should be treated as estimates and not as guaranteed confidence.
+```bash
+# 1. Clone your repository (or open project folder)
+cd "C:\Users\A.VARUN KUMAR REDDY\OneDrive\Desktop\BEANWISE_ORGANIZED"
 
-In the current results, BOMBAY, SEKER, and HOROZ achieve F1-scores of at least 0.95, while some confusion remains between DERMASON and SIRA because of similarities in their physical characteristics.
+# 2. Install dependencies
+pip install -r requirements.txt
+```
 
-**Future Improvements:**
+### Run the Streamlit Application
+```bash
+python -m streamlit run app.py
+```
+*(Alternatively, launching directly from `src/` works identically:)*
+```bash
+python -m streamlit run src/app.py
+```
+Open your browser to: **`http://localhost:8501`**
 
-- Adding image-based bean classification using computer vision and deep learning.
-- Testing the model with additional datasets.
-- Improving prediction probability calibration.
-- Developing a mobile-friendly version.
-- Evaluating the system using real-world agricultural samples.
+### Run Automated Tests (49 Tests)
+```bash
+python -m pytest -v
+```
 
-## **Conclusion**
+---
 
-BEANWISE demonstrates how machine learning can be used to classify dry bean varieties based on their physical measurements. By combining data preprocessing, feature engineering, model comparison, and an interactive Streamlit application, the project provides a practical approach to automated bean classification.
+## 7. Git Workflow & Best Practices (Rules 20 & 21)
 
-The project also helped in understanding the complete Data Science workflow, from exploring and preparing a dataset to training machine learning models, evaluating their performance, and building a working application.
+To demonstrate steady progress and clean development history:
+1. **Never upload large files or caches:** Large CSVs, raw Excel spreadsheets, and virtual environments (`venv/`) are excluded by `.gitignore`.
+2. **Work in feature branches:** Instead of committing everything straight to `main`:
+   ```bash
+   # Create a feature branch for feature engineering
+   git checkout -b feature-engineering
+   git add src/features/
+   git commit -m "Implement 6 domain morphological ratio features"
+   git push origin feature-engineering
+
+   # Create a feature branch for the modeling dashboard
+   git checkout -b modeling-dashboard
+   git add src/app.py app.py
+   git commit -m "Add settings telemetry, diagnostics, and preset selectors to app"
+   git push origin modeling-dashboard
+   ```
+3. **Merge via Pull Requests:** On GitHub, open a Pull Request from your feature branch into `main` and merge it after reviewing the changes.
