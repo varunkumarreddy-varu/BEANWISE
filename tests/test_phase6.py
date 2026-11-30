@@ -84,6 +84,7 @@ def test_phase6_artifacts_exist():
     figs = [
         "raw_confusion_matrix.png",
         "normalized_confusion_matrix.png",
+        "seven_class_confusion_matrix.png",
         "per_class_performance.png",
         "error_distribution_by_class.png",
         "confidence_distribution.png",

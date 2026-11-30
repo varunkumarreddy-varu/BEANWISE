@@ -1132,7 +1132,19 @@ elif selected_section == "Model Insights":
         unsafe_allow_html=True,
     )
 
-    # Metric Cards
+    st.markdown(
+        """
+        <div style="font-size: 13px; font-weight: 700; color: #8B2D2D; text-transform: uppercase; letter-spacing: 0.08em; margin-top: 15px; margin-bottom: 4px;">
+            Model Performance
+        </div>
+        <div style="font-size: 12px; color: #94A3B8; margin-bottom: 14px;">
+            Selected Model: <strong>Support Vector Classifier (SVM with RBF Kernel)</strong>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    # Metric Cards (Matching Slide 5 Presentation Performance)
     c1, c2, c3, c4 = st.columns(4)
     with c1:
         st.markdown(
@@ -1140,7 +1152,7 @@ elif selected_section == "Model Insights":
             <div class="content-card">
                 <div style="font-size: 11px; color: #9CA3AF; text-transform: uppercase;">Test Accuracy</div>
                 <div style="font-size: 26px; font-weight: 700; color: #38BDF8; font-family: 'JetBrains Mono';">92.22%</div>
-                <div style="font-size: 11px; color: #6B7280;">2,032 independent samples</div>
+                <div style="font-size: 11px; color: #6B7280;">1,874 / 2,032 correct</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -1149,9 +1161,9 @@ elif selected_section == "Model Insights":
         st.markdown(
             """
             <div class="content-card">
-                <div style="font-size: 11px; color: #9CA3AF; text-transform: uppercase;">Balanced Accuracy</div>
-                <div style="font-size: 26px; font-weight: 700; color: #38BDF8; font-family: 'JetBrains Mono';">93.26%</div>
-                <div style="font-size: 11px; color: #6B7280;">Adjusted for class imbalance</div>
+                <div style="font-size: 11px; color: #9CA3AF; text-transform: uppercase;">Precision</div>
+                <div style="font-size: 26px; font-weight: 700; color: #38BDF8; font-family: 'JetBrains Mono';">93.46%</div>
+                <div style="font-size: 11px; color: #6B7280;">Macro avg (92.29% weighted)</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -1160,9 +1172,9 @@ elif selected_section == "Model Insights":
         st.markdown(
             """
             <div class="content-card">
-                <div style="font-size: 11px; color: #9CA3AF; text-transform: uppercase;">Macro F1-Score</div>
-                <div style="font-size: 26px; font-weight: 700; color: #38BDF8; font-family: 'JetBrains Mono';">0.9334</div>
-                <div style="font-size: 11px; color: #6B7280;">Equal class weighting</div>
+                <div style="font-size: 11px; color: #9CA3AF; text-transform: uppercase;">Recall</div>
+                <div style="font-size: 26px; font-weight: 700; color: #38BDF8; font-family: 'JetBrains Mono';">93.26%</div>
+                <div style="font-size: 11px; color: #6B7280;">Macro avg (93.26% balanced)</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -1171,33 +1183,78 @@ elif selected_section == "Model Insights":
         st.markdown(
             """
             <div class="content-card">
-                <div style="font-size: 11px; color: #9CA3AF; text-transform: uppercase;">Inference Speed</div>
-                <div style="font-size: 26px; font-weight: 700; color: #38BDF8; font-family: 'JetBrains Mono';">0.43 ms</div>
-                <div style="font-size: 11px; color: #6B7280;">Average per sample latency</div>
+                <div style="font-size: 11px; color: #9CA3AF; text-transform: uppercase;">F1-Score</div>
+                <div style="font-size: 26px; font-weight: 700; color: #38BDF8; font-family: 'JetBrains Mono';">93.34%</div>
+                <div style="font-size: 11px; color: #6B7280;">Macro F1 (0.9334 unweighted)</div>
             </div>
             """,
             unsafe_allow_html=True,
         )
 
-    # Confusion Matrix Heatmap
+    # Seven-Class Confusion Matrix Section
+    st.markdown(
+        """
+        <div style="font-size: 14px; font-weight: 700; color: #8B2D2D; text-transform: uppercase; letter-spacing: 0.08em; margin-top: 25px; margin-bottom: 12px; text-align: center;">
+            Seven-Class Confusion Matrix
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
     cm_path = REPORTS_DIR / "phase6" / "confusion_matrix.csv"
+    cm_img_path = REPORTS_DIR / "phase6" / "figures" / "seven_class_confusion_matrix.png"
+    if not cm_img_path.is_file():
+        cm_img_path = REPORTS_DIR / "figures" / "seven_class_confusion_matrix.png"
+    if not cm_img_path.is_file():
+        cm_img_path = PROJECT_ROOT / "docs" / "seven_class_confusion_matrix.png"
+
     if cm_path.is_file():
-        cm_df = pd.read_csv(cm_path, index_index=True) if "index_index" in pd.read_csv.__code__.co_varnames else pd.read_csv(cm_path, index_col=0)
-        fig_cm = px.imshow(
-            cm_df,
-            text_auto=True,
-            labels=dict(x="Predicted Cultivar", y="True Cultivar", color="Samples"),
-            title="Independent Test Confusion Matrix (Counts)",
-            color_continuous_scale="Blues",
-            template="plotly_dark",
+        cm_df = pd.read_csv(cm_path, index_col=0)
+        tab_pub, tab_interactive = st.tabs(["📊 Publication Matrix (Dual Annotated & Color-Coded)", "🔍 Interactive Plotly Heatmap"])
+
+        with tab_pub:
+            if cm_img_path.is_file():
+                st.image(str(cm_img_path), use_container_width=True, caption="Seven-Class Confusion Matrix with Class Recall (%) Gradient and Dual Error Annotations")
+            else:
+                try:
+                    from src.evaluation.confusion_analysis import plot_annotated_confusion_matrix
+                    fig_pub = plot_annotated_confusion_matrix(cm_df, output_path=cm_img_path)
+                    st.pyplot(fig_pub, use_container_width=True)
+                except Exception as e:
+                    st.warning(f"Could not render publication matrix: {e}")
+
+        with tab_interactive:
+            fig_cm = px.imshow(
+                cm_df,
+                text_auto=True,
+                labels=dict(x="Predicted Cultivar", y="True Cultivar", color="Samples"),
+                title="Interactive Test Confusion Matrix (Counts)",
+                color_continuous_scale="Greens",
+                template="plotly_dark",
+            )
+            fig_cm.update_layout(
+                paper_bgcolor="#111827",
+                plot_bgcolor="#111827",
+                margin=dict(l=20, r=20, t=40, b=20),
+                height=420,
+            )
+            st.plotly_chart(fig_cm, use_container_width=True)
+
+        # Key Evaluation Insight Callout Card (Matching Presentation Slide 5)
+        st.markdown(
+            """
+            <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 8px; padding: 14px 18px; margin-top: 15px; margin-bottom: 25px;">
+                <div style="font-size: 13px; font-weight: 700; color: #10B981; margin-bottom: 4px;">
+                    💡 Key Evaluation Insight
+                </div>
+                <div style="font-size: 12.5px; color: #CBD5E1; line-height: 1.6;">
+                    <strong>Bombay</strong> achieved <strong>100.0% Precision & Recall</strong> (78/78 correct predictions) due to its distinctive large morphological profile.<br>
+                    The primary classification boundary overlap occurs between adjacent white cultivars <strong>Dermason & Sira</strong> (37 Dermason misclassified as Sira, 32 Sira as Dermason).
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
         )
-        fig_cm.update_layout(
-            paper_bgcolor="#111827",
-            plot_bgcolor="#111827",
-            margin=dict(l=20, r=20, t=40, b=20),
-            height=380,
-        )
-        st.plotly_chart(fig_cm, use_container_width=True)
 
     # Per-Class Performance Table & Chart
     per_class_path = REPORTS_DIR / "phase6" / "per_class_metrics.csv"

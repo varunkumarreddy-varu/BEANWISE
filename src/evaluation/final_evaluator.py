@@ -33,7 +33,11 @@ from src.features.feature_engineering import add_engineered_features
 from src.features.feature_selection import split_dataset
 from src.models.model_persistence import load_model_pipeline, load_label_encoder
 from src.evaluation.classification_metrics import compute_comprehensive_metrics
-from src.evaluation.confusion_analysis import compute_confusion_matrices, find_top_confused_pairs
+from src.evaluation.confusion_analysis import (
+    compute_confusion_matrices,
+    find_top_confused_pairs,
+    plot_annotated_confusion_matrix,
+)
 from src.evaluation.prediction_analysis import extract_misclassified_samples, analyze_confidence_by_correctness
 
 PHASE6_DIR = REPORTS_DIR / "phase6"
@@ -198,6 +202,13 @@ def run_independent_test_evaluation(model_name: str = "best_model") -> Dict[str,
     plt.tight_layout()
     fig.savefig(PHASE6_FIGS / "normalized_confusion_matrix.png", dpi=300)
     plt.close(fig)
+
+    # Figure 2b: Annotated Seven-Class Confusion Matrix (Presentation / Publication Grade)
+    plot_annotated_confusion_matrix(cm_raw, output_path=PHASE6_FIGS / "seven_class_confusion_matrix.png")
+    plot_annotated_confusion_matrix(cm_raw, output_path=FIGURES_DIR / "seven_class_confusion_matrix.png")
+    docs_cm_path = PROJECT_ROOT / "docs" / "seven_class_confusion_matrix.png"
+    docs_cm_path.parent.mkdir(parents=True, exist_ok=True)
+    plot_annotated_confusion_matrix(cm_raw, output_path=docs_cm_path)
 
     # Figure 3: Per-Class Performance Comparison (Precision, Recall, F1)
     fig, ax = plt.subplots(figsize=(10, 5.5))
