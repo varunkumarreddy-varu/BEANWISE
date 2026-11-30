@@ -48,8 +48,8 @@ data/raw/*
 # 6. Large Machine Learning Models (>50MB or non-production models)
 src/artifacts/models/*.joblib
 !src/artifacts/models/best_model.joblib
-artifacts/models/*.joblib
-!artifacts/models/best_model.joblib
+artifacts/
+
 
 # 7. Operational Logs & Runtime Output
 logs/*
