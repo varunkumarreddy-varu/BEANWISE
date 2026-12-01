@@ -1,0 +1,19 @@
+{
+  "test_samples": 2709,
+  "correct_predictions_svc": 2502,
+  "svc": {
+    "Accuracy": 0.9236,
+    "Macro Precision": 0.9361,
+    "Macro Recall": 0.9345,
+    "Macro F1-Score": 0.9353,
+    "Weighted F1-Score": 0.9236
+  },
+  "knn": {
+    "Accuracy": 0.9136,
+    "Macro Precision": 0.9268,
+    "Macro Recall": 0.9237,
+    "Macro F1-Score": 0.925,
+    "Weighted F1-Score": 0.9138
+  },
+  "selected_model": "SVC (RBF Kernel)"
+}

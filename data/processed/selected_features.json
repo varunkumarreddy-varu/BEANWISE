@@ -1,0 +1,24 @@
+{
+  "feature_names": [
+    "Area",
+    "Perimeter",
+    "MajorAxisLength",
+    "MinorAxisLength",
+    "AspectRation",
+    "Eccentricity",
+    "ConvexArea",
+    "EquivDiameter",
+    "Extent",
+    "Solidity",
+    "roundness",
+    "Compactness",
+    "ShapeFactor1",
+    "ShapeFactor2",
+    "ShapeFactor3",
+    "ShapeFactor4"
+  ],
+  "num_features": 16,
+  "used_engineered_features": false,
+  "cv_macro_f1_16": 0.9428,
+  "cv_macro_f1_19": 0.9421
+}

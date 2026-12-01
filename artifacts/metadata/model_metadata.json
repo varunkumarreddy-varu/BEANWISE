@@ -1,0 +1,55 @@
+{
+  "primary_model": {
+    "model_name": "svc_rbf_model",
+    "algorithm": "Support Vector Classifier (SVC)",
+    "kernel": "rbf",
+    "hyperparameters": {
+      "C": 5.0,
+      "gamma": "scale",
+      "probability": true,
+      "random_state": 42
+    },
+    "cv_accuracy": 0.9326,
+    "cv_macro_f1": 0.9436
+  },
+  "comparison_model": {
+    "model_name": "knn_model",
+    "algorithm": "K-Nearest Neighbors (KNN)",
+    "hyperparameters": {
+      "n_neighbors": 7,
+      "weights": "distance"
+    },
+    "cv_accuracy": 0.924,
+    "cv_macro_f1": 0.9367
+  },
+  "feature_names": [
+    "Area",
+    "Perimeter",
+    "MajorAxisLength",
+    "MinorAxisLength",
+    "AspectRation",
+    "Eccentricity",
+    "ConvexArea",
+    "EquivDiameter",
+    "Extent",
+    "Solidity",
+    "roundness",
+    "Compactness",
+    "ShapeFactor1",
+    "ShapeFactor2",
+    "ShapeFactor3",
+    "ShapeFactor4"
+  ],
+  "num_features": 16,
+  "classes": [
+    "BARBUNYA",
+    "BOMBAY",
+    "CALI",
+    "DERMASON",
+    "HOROZ",
+    "SEKER",
+    "SIRA"
+  ],
+  "training_samples": 10834,
+  "trained_at": "2026-12-01T09:06:17.652489+00:00"
+}
