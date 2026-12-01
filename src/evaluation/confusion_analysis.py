@@ -118,7 +118,8 @@ def plot_annotated_confusion_matrix(
 
     im = ax.imshow(norm_matrix, cmap=green_cmap, vmin=0, vmax=100, aspect="auto")
 
-    # Grid lines between cells
+    # Grid lines between cells (disable major grid so global styles like whitegrid don't cross numbers)
+    ax.grid(False, which="major")
     ax.set_xticks(np.arange(-0.5, len(classes), 1), minor=True)
     ax.set_yticks(np.arange(-0.5, len(classes), 1), minor=True)
     ax.grid(which="minor", color="#FFFFFF", linestyle="-", linewidth=3)

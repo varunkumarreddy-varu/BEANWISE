@@ -1,8 +1,8 @@
 # ==============================================================================
-# BEANWISE - Production .gitignore (Submission Guidelines Rules 18 & 19)
+# BEANWISE - Production .gitignore
 # ==============================================================================
 
-# 1. Virtual Environments (Rule 19)
+# 1. Virtual Environments
 venv/
 .venv/
 env/
@@ -15,7 +15,7 @@ venv.bak/
 .env.*
 !.env.example
 
-# 3. Python Bytecode & Cache Directories (Rule 19)
+# 3. Python Bytecode & Cache Directories
 __pycache__/
 *.py[cod]
 *$py.class
@@ -24,14 +24,13 @@ __pycache__/
 .coverage
 htmlcov/
 
-# 4. Jupyter Notebook Checkpoints (Rule 19)
+# 4. Jupyter Notebook Checkpoints
 .ipynb_checkpoints
 */.ipynb_checkpoints/*
 
-# 5. Large Datasets & Archives (Rule 19: Exclude heavy data, reference links in README)
+# 5. Large Datasets & Archives
 *.csv
 !data/sample_beans.csv
-!src/assets/templates/batch_prediction_template.csv
 !assets/templates/batch_prediction_template.csv
 *.xlsx
 *.xls
@@ -40,22 +39,19 @@ htmlcov/
 *.tar.gz
 *.rar
 
-# Data raw files exclusion
+# Data raw files exclusion (keep README and dataset citation)
 data/raw/*
 !data/raw/README.md
 !data/raw/Dry_Bean_Dataset.txt
 
-# 6. Large Machine Learning Models (>50MB or non-production models)
-src/artifacts/models/*.joblib
-!src/artifacts/models/best_model.joblib
-artifacts/
-
+# 6. Non-Production ML Model Checkpoints (keep best_model.joblib tracked)
+artifacts/models/*.joblib
+!artifacts/models/best_model.joblib
 
 # 7. Operational Logs & Runtime Output
 logs/*
 *.log
 reports/
-
 
 # 8. Operating System & Editor Files
 .DS_Store
@@ -63,10 +59,3 @@ Thumbs.db
 [Dd]esktop.ini
 .vscode/*
 !.vscode/launch.json
-
-# Whitelist docs coursework
-!docs/IDS ASSIGNMENTS/**
-
-
-
-docs/*_BACKUP.pptx

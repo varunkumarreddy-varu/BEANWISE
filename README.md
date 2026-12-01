@@ -139,16 +139,16 @@ To separate biologically similar varieties (such as *Dermason* and *Sira* that h
 | **Web Framework** | Streamlit | Responsive web application interface and telemetry |
 | **Interactive Charts** | Plotly | Real-time confidence bar charts and distribution plots |
 | **Persistence** | Joblib | Serialization of the trained model and label encoders |
-| **Testing** | Pytest | 49 automated unit and regression tests (100% pass rate) |
+| **Testing** | Pytest | 21 automated application, evaluation, and prediction integrity tests (100% pass rate) |
 
 ---
 
 ## Clean Repository Structure
 
-The project follows a clean academic organization:
+The project follows a clean modular data science and application layout:
 
 ```text
-BEANWISE/
+BEANWISE_ORGANIZED/
 ├── .gitignore
 ├── README.md
 ├── requirements.txt
@@ -158,43 +158,60 @@ BEANWISE/
 ├── .streamlit/
 │   └── config.toml
 │
+├── .vscode/
+│   └── launch.json
+│
+├── config/
+│   ├── __init__.py
+│   └── settings.py
+│
+├── artifacts/
+│   ├── models/
+│   │   └── best_model.joblib
+│   ├── encoders/
+│   │   └── target_label_encoder.joblib
+│   └── metadata/
+│       ├── best_model_metadata.json
+│       ├── training_feature_ranges.json
+│       └── validation_results.json
+│
+├── assets/
+│   ├── bean_images/
+│   └── templates/
+│       └── batch_prediction_template.csv
+│
 ├── data/
-│   ├── sample_beans.csv
 │   ├── README.md
-│   └── raw/
+│   ├── sample_beans.csv
+│   ├── raw/
+│   └── processed/
 │
 ├── notebooks/
 │   ├── 02_Exploratory_Data_Analysis.ipynb
 │   ├── 03_Data_Cleaning_Preprocessing.ipynb
 │   ├── 04_Feature_Engineering_Selection.ipynb
 │   ├── 05_Machine_Learning_Model_Training.ipynb
-│   ├── 06_Final_Model_Evaluation.ipynb
-│   └── phase 1.py
+│   └── 06_Final_Model_Evaluation.ipynb
 │
 ├── src/
-│   ├── app.py
-│   ├── config/
+│   ├── data/
 │   ├── preprocessing/
 │   ├── features/
 │   ├── models/
+│   ├── evaluation/
 │   ├── prediction/
 │   ├── visualization/
-│   ├── utils/
-│   ├── artifacts/
-│   │   ├── models/
-│   │   ├── encoders/
-│   │   └── metadata/
-│   ├── assets/
-│   │   ├── bean_images/
-│   │   └── templates/
-│   └── scripts/
+│   └── utils/
 │
 ├── docs/
-│   ├── FINAL PROJECT DOCUMENTATION.pdf
 │   ├── BEANWISE PRESENTATION.pptx
-│   └── IDS ASSIGNMENTS/
+│   ├── FINAL PROJECT DOCUMENTATION.pdf
+│   └── seven_class_confusion_matrix.png
 │
 └── tests/
+    ├── test_app_and_evaluation.py
+    ├── test_prediction.py
+    └── test_prediction_integrity.py
 ```
 
 ---
@@ -225,4 +242,4 @@ After running the command, open your browser and navigate to:
 python -m pytest -v
 ```
 
-All 49 tests will execute and confirm system integrity in under 30 seconds.
+All 21 tests will execute and confirm system integrity in under 15 seconds.

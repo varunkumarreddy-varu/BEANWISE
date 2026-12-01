@@ -163,7 +163,6 @@ def ensure_project_directories(base_path: Optional[Path] = None) -> Dict[str, bo
         root / "config",
         root / "data" / "raw",
         root / "data" / "processed",
-        root / "data" / "external",
         root / "notebooks",
         root / "src" / "data",
         root / "src" / "preprocessing",
@@ -174,22 +173,14 @@ def ensure_project_directories(base_path: Optional[Path] = None) -> Dict[str, bo
         root / "src" / "prediction",
         root / "src" / "utils",
         root / "artifacts" / "models",
-        root / "artifacts" / "scalers",
         root / "artifacts" / "encoders",
         root / "artifacts" / "metadata",
         root / "assets" / "bean_images",
         root / "assets" / "templates",
-        root / "reports" / "eda",
-        root / "reports" / "preprocessing",
-        root / "reports" / "feature_engineering",
-        root / "reports" / "model_training",
-        root / "reports" / "model_evaluation",
         root / "reports" / "figures",
         root / "reports" / "tables",
-        root / "reports" / "final_report",
         root / "logs",
         root / "tests",
-        root / "scripts",
         root / "docs",
     ]
 
@@ -205,23 +196,12 @@ def ensure_project_directories(base_path: Optional[Path] = None) -> Dict[str, bo
 
 def verify_required_directories(base_path: Optional[Path] = None) -> Tuple[bool, List[str]]:
     root = base_path or PROJECT_ROOT
-    reports_base = (
-        root / "docs" / "reports"
-        if (root / "docs" / "reports").is_dir()
-        else root / "reports"
-    )
-    artifacts_base = (
-        root / "src" / "artifacts"
-        if (root / "src" / "artifacts").is_dir()
-        else root / "artifacts"
-    )
     required_dirs = [
         root / ".streamlit",
         root / "config",
         root / "data",
         root / "data" / "raw",
         root / "data" / "processed",
-        root / "data" / "external",
         root / "notebooks",
         root / "src",
         root / "src" / "data",
@@ -230,15 +210,18 @@ def verify_required_directories(base_path: Optional[Path] = None) -> Tuple[bool,
         root / "src" / "visualization",
         root / "src" / "models",
         root / "src" / "evaluation",
+        root / "src" / "prediction",
         root / "src" / "utils",
-        artifacts_base,
-        artifacts_base / "models",
-        artifacts_base / "scalers",
-        artifacts_base / "encoders",
-        reports_base,
-        reports_base / "figures",
-        reports_base / "tables",
-        reports_base / "final_report",
+        root / "artifacts",
+        root / "artifacts" / "models",
+        root / "artifacts" / "encoders",
+        root / "artifacts" / "metadata",
+        root / "assets",
+        root / "assets" / "bean_images",
+        root / "assets" / "templates",
+        root / "reports",
+        root / "reports" / "figures",
+        root / "reports" / "tables",
         root / "logs",
         root / "tests",
         root / "docs",

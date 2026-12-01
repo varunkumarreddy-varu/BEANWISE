@@ -1201,21 +1201,39 @@ elif selected_section == "Model Insights":
         unsafe_allow_html=True,
     )
 
+    @st.cache_data(show_spinner="Generating verified model evaluation artifacts...")
+    def _ensure_phase6_evaluation_data():
+        cm_file = REPORTS_DIR / "phase6" / "confusion_matrix.csv"
+        pc_file = REPORTS_DIR / "phase6" / "per_class_metrics.csv"
+        if not cm_file.is_file() or not pc_file.is_file():
+            from src.evaluation.final_evaluator import run_independent_test_evaluation
+            run_independent_test_evaluation("best_model")
+        return cm_file.is_file(), pc_file.is_file()
+
+    try:
+        _ensure_phase6_evaluation_data()
+    except Exception as e:
+        st.warning(f"Evaluation report generation fallback notice: {e}")
+
     cm_path = REPORTS_DIR / "phase6" / "confusion_matrix.csv"
+    if not cm_path.is_file():
+        cm_path = REPORTS_DIR / "tables" / "phase6_confusion_matrix.csv"
+
     cm_img_path = REPORTS_DIR / "phase6" / "figures" / "seven_class_confusion_matrix.png"
     if not cm_img_path.is_file():
         cm_img_path = REPORTS_DIR / "figures" / "seven_class_confusion_matrix.png"
     if not cm_img_path.is_file():
         cm_img_path = PROJECT_ROOT / "docs" / "seven_class_confusion_matrix.png"
 
-    if cm_path.is_file():
-        cm_df = pd.read_csv(cm_path, index_col=0)
+    cm_df = pd.read_csv(cm_path, index_col=0) if cm_path.is_file() else None
+
+    if cm_df is not None or cm_img_path.is_file():
         tab_pub, tab_interactive = st.tabs(["📊 Publication Matrix (Dual Annotated & Color-Coded)", "🔍 Interactive Plotly Heatmap"])
 
         with tab_pub:
             if cm_img_path.is_file():
                 st.image(str(cm_img_path), use_container_width=True, caption="Seven-Class Confusion Matrix with Class Recall (%) Gradient and Dual Error Annotations")
-            else:
+            elif cm_df is not None:
                 try:
                     from src.evaluation.confusion_analysis import plot_annotated_confusion_matrix
                     fig_pub = plot_annotated_confusion_matrix(cm_df, output_path=cm_img_path)
@@ -1224,21 +1242,24 @@ elif selected_section == "Model Insights":
                     st.warning(f"Could not render publication matrix: {e}")
 
         with tab_interactive:
-            fig_cm = px.imshow(
-                cm_df,
-                text_auto=True,
-                labels=dict(x="Predicted Cultivar", y="True Cultivar", color="Samples"),
-                title="Interactive Test Confusion Matrix (Counts)",
-                color_continuous_scale="Greens",
-                template="plotly_dark",
-            )
-            fig_cm.update_layout(
-                paper_bgcolor="#111827",
-                plot_bgcolor="#111827",
-                margin=dict(l=20, r=20, t=40, b=20),
-                height=420,
-            )
-            st.plotly_chart(fig_cm, use_container_width=True)
+            if cm_df is not None:
+                fig_cm = px.imshow(
+                    cm_df,
+                    text_auto=True,
+                    labels=dict(x="Predicted Cultivar", y="True Cultivar", color="Samples"),
+                    title="Interactive Test Confusion Matrix (Counts)",
+                    color_continuous_scale="Greens",
+                    template="plotly_dark",
+                )
+                fig_cm.update_layout(
+                    paper_bgcolor="#111827",
+                    plot_bgcolor="#111827",
+                    margin=dict(l=20, r=20, t=40, b=20),
+                    height=420,
+                )
+                st.plotly_chart(fig_cm, use_container_width=True)
+            else:
+                st.info("Confusion matrix CSV unavailable to render interactive heatmap.")
 
         # Key Evaluation Insight Callout Card (Matching Presentation Slide 5)
         st.markdown(
@@ -1258,6 +1279,8 @@ elif selected_section == "Model Insights":
 
     # Per-Class Performance Table & Chart
     per_class_path = REPORTS_DIR / "phase6" / "per_class_metrics.csv"
+    if not per_class_path.is_file():
+        per_class_path = REPORTS_DIR / "tables" / "phase6_per_class_metrics.csv"
     if per_class_path.is_file():
         pc_df = pd.read_csv(per_class_path)
         col_pc_tbl, col_pc_chart = st.columns([1, 1.2])

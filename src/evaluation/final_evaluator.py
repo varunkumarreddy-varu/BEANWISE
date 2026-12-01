@@ -44,6 +44,8 @@ PHASE6_DIR = REPORTS_DIR / "phase6"
 PHASE6_FIGS = PHASE6_DIR / "figures"
 PHASE6_DIR.mkdir(parents=True, exist_ok=True)
 PHASE6_FIGS.mkdir(parents=True, exist_ok=True)
+TABLES_DIR.mkdir(parents=True, exist_ok=True)
+FIGURES_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def run_independent_test_evaluation(model_name: str = "best_model") -> Dict[str, Any]:
@@ -207,8 +209,9 @@ def run_independent_test_evaluation(model_name: str = "best_model") -> Dict[str,
     plot_annotated_confusion_matrix(cm_raw, output_path=PHASE6_FIGS / "seven_class_confusion_matrix.png")
     plot_annotated_confusion_matrix(cm_raw, output_path=FIGURES_DIR / "seven_class_confusion_matrix.png")
     docs_cm_path = PROJECT_ROOT / "docs" / "seven_class_confusion_matrix.png"
-    docs_cm_path.parent.mkdir(parents=True, exist_ok=True)
-    plot_annotated_confusion_matrix(cm_raw, output_path=docs_cm_path)
+    if not docs_cm_path.is_file():
+        docs_cm_path.parent.mkdir(parents=True, exist_ok=True)
+        plot_annotated_confusion_matrix(cm_raw, output_path=docs_cm_path)
 
     # Figure 3: Per-Class Performance Comparison (Precision, Recall, F1)
     fig, ax = plt.subplots(figsize=(10, 5.5))
