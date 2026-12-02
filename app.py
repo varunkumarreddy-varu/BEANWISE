@@ -11,7 +11,6 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 
-# Ensure project root is on sys.path
 PROJECT_ROOT = Path(__file__).resolve().parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
@@ -29,7 +28,6 @@ from src.variety_info import get_all_varieties
 
 TARGET_CLASSES = ["SEKER", "BARBUNYA", "BOMBAY", "CALI", "HOROZ", "SIRA", "DERMASON"]
 
-# Page configuration
 st.set_page_config(
     page_title="BEANWISE - Dry Bean Variety Classification",
     page_icon=None,
@@ -37,7 +35,6 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# Professional CSS Styling (Preserved Dark Theme)
 st.markdown(
     """
     <style>
@@ -227,7 +224,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# Canonical Default Sample (Representative Dermason Seed Record)
 CANONICAL_DEFAULT_SAMPLE = {
     "Area": 31908.0,
     "Perimeter": 663.923,
@@ -247,7 +243,6 @@ CANONICAL_DEFAULT_SAMPLE = {
     "ShapeFactor4": 0.9972,
 }
 
-# Representative Benchmark Samples for all 7 Varieties
 BENCHMARK_BACKUP_SAMPLES = {
     "BARBUNYA": {
         "Area": 69923.0, "Perimeter": 1053.345, "MajorAxisLength": 368.8079, "MinorAxisLength": 242.6859,
@@ -288,7 +283,6 @@ BENCHMARK_BACKUP_SAMPLES = {
     },
 }
 
-# Initialize Session State
 if "history" not in st.session_state:
     st.session_state.history = []
 if "last_result" not in st.session_state:
@@ -306,14 +300,12 @@ for feat, default_val in CANONICAL_DEFAULT_SAMPLE.items():
     if f"input_{feat}" not in st.session_state:
         st.session_state[f"input_{feat}"] = float(default_val)
 
-
 @st.cache_resource(show_spinner=False)
 def get_cached_artifacts():
     """Load the trained SVC-RBF pipeline and label encoder once and cache in memory."""
     model = load_svc_model()
     encoder = load_label_encoder()
     return model, encoder
-
 
 try:
     svc_model, label_encoder = get_cached_artifacts()
@@ -330,7 +322,6 @@ svc_eval = eval_summary.get("svc", {})
 knn_eval = eval_summary.get("knn", {})
 test_acc_pct = f"{svc_eval.get('Accuracy', 0.0) * 100:.2f}%" if svc_eval else "N/A"
 
-# Sidebar Navigation
 with st.sidebar:
     st.markdown(
         """
@@ -393,7 +384,6 @@ with st.sidebar:
         unsafe_allow_html=True,
     )
 
-# Common Header
 st.markdown(
     f"""
     <div class="brand-container">
@@ -407,10 +397,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-
-# ==============================================================================
-# 1. PREDICT
-# ==============================================================================
 if selected_section == "Predict":
     example_samples = BENCHMARK_BACKUP_SAMPLES
 
@@ -612,10 +598,6 @@ if selected_section == "Predict":
                     mime="text/csv",
                 )
 
-
-# ==============================================================================
-# 2. BATCH PREDICTION
-# ==============================================================================
 elif selected_section == "Batch Prediction":
     st.markdown("<div class='card-title'>Batch CSV Prediction Engine</div>", unsafe_allow_html=True)
     st.markdown(
@@ -695,10 +677,6 @@ elif selected_section == "Batch Prediction":
         except Exception as e:
             st.error(f"Error reading uploaded CSV: {e}")
 
-
-# ==============================================================================
-# 3. BEAN VARIETIES
-# ==============================================================================
 elif selected_section == "Bean Varieties":
     st.markdown("<div class='card-title'>Botanical Dry Bean Cultivar Profiles</div>", unsafe_allow_html=True)
     st.markdown(
@@ -742,10 +720,6 @@ elif selected_section == "Bean Varieties":
                         unsafe_allow_html=True,
                     )
 
-
-# ==============================================================================
-# 4. PREDICTION HISTORY
-# ==============================================================================
 elif selected_section == "Prediction History":
     st.markdown("<div class='card-title'>Session Prediction History</div>", unsafe_allow_html=True)
 
@@ -773,10 +747,6 @@ elif selected_section == "Prediction History":
                 mime="text/csv",
             )
 
-
-# ==============================================================================
-# 5. MODEL INSIGHTS
-# ==============================================================================
 elif selected_section == "Model Insights":
     st.markdown("<div class='card-title'>Independent Model Evaluation & Performance Metrics</div>", unsafe_allow_html=True)
 
@@ -848,7 +818,6 @@ elif selected_section == "Model Insights":
             unsafe_allow_html=True,
         )
 
-    # SVC vs KNN Comparison Table
     if svc_eval and knn_eval:
         st.markdown("<div class='card-title' style='margin-top: 12px;'>Model Comparison: SVC (RBF) vs. KNN</div>", unsafe_allow_html=True)
         comp_df = pd.DataFrame([
@@ -857,7 +826,6 @@ elif selected_section == "Model Insights":
         ])
         st.dataframe(comp_df, use_container_width=True, hide_index=True)
 
-    # Confusion Matrix
     cm_path = PROJECT_ROOT / "reports" / "confusion_matrix_svc.csv"
     if cm_path.is_file():
         cm_df = pd.read_csv(cm_path, index_col=0)
@@ -877,7 +845,6 @@ elif selected_section == "Model Insights":
         )
         st.plotly_chart(fig_cm, use_container_width=True)
 
-    # Per-Class Performance
     per_class_path = PROJECT_ROOT / "reports" / "per_class_metrics.csv"
     if per_class_path.is_file():
         pc_df = pd.read_csv(per_class_path)
@@ -902,10 +869,6 @@ elif selected_section == "Model Insights":
             )
             st.plotly_chart(fig_pc, use_container_width=True)
 
-
-# ==============================================================================
-# 6. SETTINGS
-# ==============================================================================
 elif selected_section == "Settings":
     st.markdown("<div class='card-title'>Settings & Platform Information</div>", unsafe_allow_html=True)
     st.markdown(
@@ -1017,7 +980,6 @@ elif selected_section == "Settings":
         unsafe_allow_html=True,
     )
 
-# Footer
 st.markdown("---")
 st.markdown(
     f"""
